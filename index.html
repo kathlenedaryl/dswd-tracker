@@ -371,7 +371,7 @@
       outline: 2px solid var(--blue);
     }
 
-    /* Letterhead Logos - dili na ma-stretch */
+    /* Letterhead Logos - dili na ma-stretch ug dikit ang blue bar */
     .doc-editor .letterhead-wrap {
       display: flex;
       align-items: center;
@@ -399,7 +399,9 @@
       font-weight: 700;
       text-align: center;
       padding: 3px 4px;
-      margin-top: 3px;
+      margin-top: -14px;
+      position: relative;
+      z-index: 2;
       letter-spacing: 0.2px;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -517,7 +519,7 @@
       }
     }
 
-    /* Print Mode - fixed text cutoff & numbering */
+    /* Print Mode - eksaktong 2 pages */
     body.printing-letter > header,
     body.printing-letter > main {
       display: none !important;
@@ -561,8 +563,8 @@
       border: none !important;
       border-radius: 0 !important;
       font-family: Arial, Helvetica, sans-serif !important;
-      font-size: 11pt !important;
-      line-height: 1.25 !important;
+      font-size: 10pt !important;
+      line-height: 1.18 !important;
       color: #000 !important;
       text-align: justify !important;
       overflow: visible !important;
@@ -572,12 +574,12 @@
       display: flex !important;
       align-items: center !important;
       gap: 20px !important;
-      margin-bottom: 18pt !important;
+      margin-bottom: 12pt !important;
     }
 
     body.printing-letter #printArea .dswd-block {
       display: inline-block !important;
-      width: 195px !important;
+      width: 190px !important;
     }
 
     body.printing-letter #printArea .logo-dswd {
@@ -589,47 +591,63 @@
       width: 100% !important;
       background-color: #26338a !important;
       color: #ffffff !important;
+      margin-top: -14px !important;
+      position: relative !important;
+      z-index: 2 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
 
     body.printing-letter #printArea .logo-bagong {
-      height: 72px !important;
+      height: 68px !important;
       width: auto !important;
     }
 
     body.printing-letter #printArea p {
-      margin: 0 0 8pt 0 !important;
+      margin: 0 0 5.5pt 0 !important;
     }
 
     body.printing-letter #printArea .left-block {
       text-align: left !important;
-      margin-bottom: 10pt !important;
+      margin-bottom: 7pt !important;
     }
 
     body.printing-letter #printArea .num-item {
       padding-left: 0.65cm !important;
       text-indent: -0.65cm !important;
       margin-left: 0 !important;
-      margin-bottom: 6pt !important;
+      margin-bottom: 4pt !important;
     }
 
     body.printing-letter #printArea .sub-item {
       padding-left: 1.25cm !important;
       text-indent: -0.5cm !important;
       margin-left: 0 !important;
-      margin-bottom: 4pt !important;
+      margin-bottom: 2.5pt !important;
     }
 
     body.printing-letter #printArea .sub-note {
       padding-left: 0.65cm !important;
-      margin-bottom: 6pt !important;
+      margin-bottom: 4pt !important;
+    }
+
+    body.printing-letter #printArea .signatory-block {
+      margin-top: 10pt !important;
+      margin-bottom: 8pt !important;
+    }
+
+    body.printing-letter #printArea .divider-line {
+      margin: 8pt 0 6pt 0 !important;
+    }
+
+    body.printing-letter #printArea .sig-row {
+      margin-top: 22pt !important;
     }
 
     body.printing-letter #printArea .doc-footer {
       position: static !important;
-      margin-top: 24pt !important;
-      padding-top: 6pt !important;
+      margin-top: 14pt !important;
+      padding-top: 5pt !important;
       border-top: 1px solid #000 !important;
       font-size: 8.5pt !important;
       text-align: center !important;
@@ -640,7 +658,7 @@
     @media print {
       @page {
         size: letter;
-        margin: 0.65in 0.8in;
+        margin: 0.45in 0.75in;
       }
     }
   </style>
