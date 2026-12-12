@@ -781,28 +781,28 @@
       </summary>
       <div class="top-grid">
         <div class="sub-panel">
-          <div class="panel-title">Google Sheet CSV Source (Read)</div>
-          <div class="controls">
-            <input
-              id="csvUrlInput"
-              type="text"
-              value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv"
-            />
-            <button class="btn-primary" type="button" onclick="connectGoogleSheet()">Sync Now</button>
-          </div>
-          <div class="hint">Auto-sync matag 15 seconds gikan sa na-publish nga Google Sheet CSV.</div>
-        </div>
-
-        <div class="sub-panel">
-          <div class="panel-title">Google Apps Script Web App URL (Write / Add)</div>
+          <div class="panel-title">Google Apps Script Web App URL (Real-Time Read &amp; Write)</div>
           <div class="controls">
             <input
               id="webAppUrlInput"
               type="text"
               value="https://script.google.com/macros/s/AKfycbxSi5dN6NHnhkdsFTg_Ov2k0_cyHzzvg8YmvkjGiYwsdjwLpqWUKG2n5kJzHcZwM6yZ/exec"
             />
+            <button class="btn-primary" type="button" onclick="connectGoogleSheet()">Sync Now</button>
           </div>
-          <div class="hint">Direkta nga mo-save ang bag-ong record padulong sa imong Google Sheet.</div>
+          <div class="hint">Real-time sync (0 delay) para sa pag-basa ug pag-save sa Google Sheet.</div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="panel-title">Google Sheet CSV Source (Fallback)</div>
+          <div class="controls">
+            <input
+              id="csvUrlInput"
+              type="text"
+              value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv"
+            />
+          </div>
+          <div class="hint">Backup read link kung dili ma-access ang Web App URL.</div>
         </div>
 
         <div class="sub-panel" style="grid-column: 1 / -1;">
@@ -1093,7 +1093,6 @@
       img.src = url;
     }
 
-    // Run logo compression in background after page renders
     setTimeout(() => {
       cacheCompressedLogo('dswd-logo.png', STORAGE_LOGO_DSWD, 380, (d) => { dswdLogoSrc = d; });
       cacheCompressedLogo('bagong.png', STORAGE_LOGO_BAGONG, 240, (d) => { bagongLogoSrc = d; });
@@ -1305,7 +1304,6 @@
           body: JSON.stringify(payload)
         });
 
-        // Add immediately to local pending cache & UI so it appears right away
         localPendingRows.push({ ...payload, _addedAt: Date.now() });
         try {
           localStorage.setItem(STORAGE_LOCAL_ROWS, JSON.stringify(localPendingRows));
@@ -1324,7 +1322,8 @@
 
         setTimeout(() => {
           closeAddModal();
-        }, 900);
+          connectGoogleSheet();
+        }, 1200);
       } catch (err) {
         statusEl.style.color = '#c81e1e';
         statusEl.textContent = 'Error sa pag-save. I-check ang Web App URL ug internet connection.';
@@ -1339,7 +1338,6 @@
         rows.map((r) => getField(r, ['FULL NAME', 'NAME']).toUpperCase()).filter(Boolean)
       );
 
-      // Keep only pending rows not yet reflected in Google Sheet CSV (and less than 20 mins old)
       const now = Date.now();
       localPendingRows = localPendingRows.filter((pr) => {
         const name = String(pr['FULL NAME'] || '').toUpperCase();
@@ -1356,7 +1354,100 @@
       });
     }
 
-    /* ---------- EXISTING TRACKER & PRINT FUNCTIONS ---------- */
+    /* ---------- REAL-TIME GOOGLE SHEET SYNC ---------- */
+    async function connectGoogleSheet() {
+      const webAppInput = document.getElementById('webAppUrlInput');
+      const csvInput = document.getElementById('csvUrlInput');
+      const statusEl = document.getElementById('syncStatus');
+      const webAppUrl = webAppInput ? webAppInput.value.trim() : '';
+      const csvUrl = csvInput ? csvInput.value.trim() : '';
+
+      try {
+        if (statusEl) statusEl.textContent = 'Syncing...';
+
+        // 1. Real-time fetch gikan sa Apps Script Web App (0 delay)
+        if (webAppUrl) {
+          const res = await fetch(`${webAppUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json.rows)) {
+              headers = json.headers || [];
+              rows = json.rows;
+              mergeLocalPendingRows();
+              renderTable();
+              if (statusEl) statusEl.textContent = `Live • ${rows.length} rows`;
+              return;
+            }
+          }
+        }
+
+        // 2. Fallback sa CSV kung dili ma-access ang Web App
+        if (csvUrl) {
+          const res = await fetch(`${csvUrl}&t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const csvText = await res.text();
+          parseCsv(csvText);
+          mergeLocalPendingRows();
+          renderTable();
+          if (statusEl) statusEl.textContent = `Live • ${rows.length} rows`;
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = 'Sync error';
+        const bodyEl = document.getElementById('tableBody');
+        if (bodyEl && !rows.length) {
+          bodyEl.innerHTML =
+            `<tr><td colspan="6">Dili ma-load ang data. I-check ang Web App deployment sa Apps Script.</td></tr>`;
+        }
+      }
+    }
+
+    function parseCsv(text) {
+      const lines = String(text || '')
+        .split(/\r?\n/)
+        .filter((l) => l.trim() !== '');
+
+      if (!lines.length) {
+        headers = [];
+        rows = [];
+        return;
+      }
+
+      const splitLine = (line) => {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+
+      headers = splitLine(lines[0]);
+      rows = lines.slice(1).map((line, idx) => {
+        const vals = splitLine(line);
+        const obj = { _index: idx };
+        headers.forEach((h, i) => {
+          obj[h || `Column_${i + 1}`] = vals[i] || '';
+        });
+        return obj;
+      });
+    }
+
+    /* ---------- TABLE, PREVIEW & PRINT FUNCTIONS ---------- */
     function markRowAsPrinted(row) {
       if (!row) return;
       const key = getField(row, ['FULL NAME', 'NAME']) || `row_${row._index}`;
@@ -1418,77 +1509,6 @@
       const input = document.getElementById('docxInput');
       if (input) input.value = '';
       updateDocxStatus();
-    }
-
-    async function connectGoogleSheet() {
-      const urlInput = document.getElementById('csvUrlInput');
-      const statusEl = document.getElementById('syncStatus');
-      const url = urlInput ? urlInput.value.trim() : '';
-      if (!url) return;
-
-      try {
-        if (statusEl) statusEl.textContent = 'Syncing...';
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const csvText = await res.text();
-        parseCsv(csvText);
-        mergeLocalPendingRows();
-        renderTable();
-        if (statusEl) statusEl.textContent = `Live • ${rows.length} rows`;
-      } catch (_) {
-        if (statusEl) statusEl.textContent = 'Sync error';
-        const bodyEl = document.getElementById('tableBody');
-        if (bodyEl && !rows.length) {
-          bodyEl.innerHTML =
-            `<tr><td colspan="6">Dili ma-load ang CSV link. I-check ang Publish to Web setting sa Google Sheet.</td></tr>`;
-        }
-      }
-    }
-
-    function parseCsv(text) {
-      const lines = String(text || '')
-        .split(/\r?\n/)
-        .filter((l) => l.trim() !== '');
-
-      if (!lines.length) {
-        headers = [];
-        rows = [];
-        return;
-      }
-
-      const splitLine = (line) => {
-        const out = [];
-        let cur = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === ',' && !inQuotes) {
-            out.push(cur.trim());
-            cur = '';
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur.trim());
-        return out;
-      };
-
-      headers = splitLine(lines[0]);
-      rows = lines.slice(1).map((line, idx) => {
-        const vals = splitLine(line);
-        const obj = { _index: idx };
-        headers.forEach((h, i) => {
-          obj[h || `Column_${i + 1}`] = vals[i] || '';
-        });
-        return obj;
-      });
     }
 
     function renderTable() {
