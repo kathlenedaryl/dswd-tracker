@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEW TRACKER — Sheet to Letter Print</title>
+  <link rel="preload" as="image" href="dswd-logo.png" />
+  <link rel="preload" as="image" href="bagong.png" />
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.50.0/build/docxtemplater.js"></script>
@@ -729,6 +731,12 @@
     let cachedDocxName = localStorage.getItem(STORAGE_DOCX_NAME) || '';
     let printedRows = JSON.parse(localStorage.getItem(STORAGE_PRINTED) || '{}');
 
+    // Preload logos into memory immediately
+    ['dswd-logo.png', 'bagong.png'].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
     updateDocxStatus();
     connectGoogleSheet();
     setInterval(connectGoogleSheet, 15000);
@@ -996,8 +1004,8 @@
 
       const letterheadHtml = `
         <div class="letterhead-wrap">
-          <img src="dswd-logo.png" class="logo-dswd" alt="DSWD Caraga" onerror="this.style.display='none'" />
-          <img src="bagong.png" class="logo-bagong" alt="Bagong Pilipinas" onerror="this.style.display='none'" />
+          <img src="dswd-logo.png" class="logo-dswd" alt="DSWD Caraga" loading="eager" decoding="sync" onerror="this.style.display='none'" />
+          <img src="bagong.png" class="logo-bagong" alt="Bagong Pilipinas" loading="eager" decoding="sync" onerror="this.style.display='none'" />
         </div>`;
 
       return [
