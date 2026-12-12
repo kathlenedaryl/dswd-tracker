@@ -238,7 +238,7 @@
       <div class="brand-badge">NT</div>
       <div>
         <h1>NEW TRACKER</h1>
-        <p>Real-Time Google Sheet Tracker • Direct New-Tab Format Print</p>
+        <p>Real-Time Google Sheet Tracker • Direct New-Tab Format Link</p>
       </div>
     </div>
     <div id="syncStatus" class="status-pill">Ready</div>
@@ -434,7 +434,7 @@
             <tr>
               ${cells}
               <td>
-                <button class="btn-print" type="button" onclick="printDocInNewTab()">Print</button>
+                <button class="btn-print" type="button" onclick="openDocInNewTab()">Print</button>
               </td>
             </tr>
           `;
@@ -442,18 +442,9 @@
         .join('');
     }
 
-    function printDocInNewTab() {
+    function openDocInNewTab() {
       const url = getDocUrl();
-      const win = window.open(url, '_blank', 'noopener');
-      if (!win) return;
-      win.addEventListener('load', () => {
-        try {
-          win.focus();
-          win.print();
-        } catch (_) {
-          // Cross-origin tab remains open for manual Ctrl+P / Cmd+P
-        }
-      });
+      window.open(url, '_blank', 'noopener');
     }
 
     function escapeHtml(str) {
