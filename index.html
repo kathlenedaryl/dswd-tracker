@@ -358,9 +358,9 @@
       padding: 42px 58px 48px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial, sans-serif;
       font-size: 11pt;
-      line-height: 1.25;
+      line-height: 1.15;
       color: #000;
       background: #fff;
       text-align: justify;
@@ -371,12 +371,12 @@
       outline: 2px solid var(--blue);
     }
 
-    /* Letterhead Logos - dili na ma-stretch ug dikit ang blue bar */
+    /* Letterhead Logos */
     .doc-editor .letterhead-wrap {
       display: flex;
       align-items: center;
       gap: 20px;
-      margin-bottom: 20pt;
+      margin-bottom: 18pt;
     }
 
     .doc-editor .dswd-block {
@@ -394,7 +394,7 @@
       width: 100%;
       background-color: #26338a;
       color: #ffffff;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial, sans-serif;
       font-size: 9pt;
       font-weight: 700;
       text-align: center;
@@ -414,34 +414,32 @@
     }
 
     .doc-editor p {
-      margin: 0 0 8pt 0;
+      margin: 12pt 0;
       text-align: justify;
     }
 
     .doc-editor .left-block {
       text-align: left;
-      margin-bottom: 10pt;
+      margin: 10pt 0;
     }
 
     .doc-editor .num-item {
       padding-left: 0.65cm;
       text-indent: -0.65cm;
-      margin-left: 0;
-      margin-bottom: 6pt;
+      margin: 6pt 0;
       text-align: justify;
     }
 
     .doc-editor .sub-item {
       padding-left: 1.25cm;
       text-indent: -0.5cm;
-      margin-left: 0;
-      margin-bottom: 4pt;
+      margin: 3pt 0;
       text-align: justify;
     }
 
     .doc-editor .sub-note {
       padding-left: 0.65cm;
-      margin-bottom: 6pt;
+      margin: 6pt 0;
       text-align: justify;
     }
 
@@ -519,7 +517,7 @@
       }
     }
 
-    /* Print Mode - eksaktong 2 pages */
+    /* Print Mode - Arial 11pt, Single spacing, Exact Word Margins */
     body.printing-letter > header,
     body.printing-letter > main {
       display: none !important;
@@ -562,9 +560,9 @@
       margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      font-size: 10pt !important;
-      line-height: 1.18 !important;
+      font-family: Arial, sans-serif !important;
+      font-size: 11pt !important;
+      line-height: 1.15 !important;
       color: #000 !important;
       text-align: justify !important;
       overflow: visible !important;
@@ -574,7 +572,7 @@
       display: flex !important;
       align-items: center !important;
       gap: 20px !important;
-      margin-bottom: 12pt !important;
+      margin-bottom: 14pt !important;
     }
 
     body.printing-letter #printArea .dswd-block {
@@ -604,49 +602,51 @@
     }
 
     body.printing-letter #printArea p {
-      margin: 0 0 5.5pt 0 !important;
+      margin: 12pt 0 !important;
+      text-align: justify !important;
     }
 
     body.printing-letter #printArea .left-block {
       text-align: left !important;
-      margin-bottom: 7pt !important;
+      margin: 10pt 0 !important;
     }
 
     body.printing-letter #printArea .num-item {
       padding-left: 0.65cm !important;
       text-indent: -0.65cm !important;
-      margin-left: 0 !important;
-      margin-bottom: 4pt !important;
+      margin: 6pt 0 !important;
+      text-align: justify !important;
     }
 
     body.printing-letter #printArea .sub-item {
       padding-left: 1.25cm !important;
       text-indent: -0.5cm !important;
-      margin-left: 0 !important;
-      margin-bottom: 2.5pt !important;
+      margin: 3pt 0 !important;
+      text-align: justify !important;
     }
 
     body.printing-letter #printArea .sub-note {
       padding-left: 0.65cm !important;
-      margin-bottom: 4pt !important;
+      margin: 6pt 0 !important;
+      text-align: justify !important;
     }
 
     body.printing-letter #printArea .signatory-block {
-      margin-top: 10pt !important;
-      margin-bottom: 8pt !important;
+      margin-top: 12pt !important;
+      margin-bottom: 10pt !important;
     }
 
     body.printing-letter #printArea .divider-line {
-      margin: 8pt 0 6pt 0 !important;
+      margin: 10pt 0 8pt 0 !important;
     }
 
     body.printing-letter #printArea .sig-row {
-      margin-top: 22pt !important;
+      margin-top: 24pt !important;
     }
 
     body.printing-letter #printArea .doc-footer {
       position: static !important;
-      margin-top: 14pt !important;
+      margin-top: 16pt !important;
       padding-top: 5pt !important;
       border-top: 1px solid #000 !important;
       font-size: 8.5pt !important;
@@ -657,8 +657,14 @@
 
     @media print {
       @page {
-        size: letter;
-        margin: 0.45in 0.75in;
+        size: letter portrait;
+        margin: 2.25cm 2.54cm 2.54cm 2.54cm;
+        @top-left { content: none; }
+        @top-center { content: none; }
+        @top-right { content: none; }
+        @bottom-left { content: none; }
+        @bottom-center { content: none; }
+        @bottom-right { content: none; }
       }
     }
   </style>
