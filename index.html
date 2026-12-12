@@ -437,7 +437,7 @@
           <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
           <button class="btn-secondary" type="button" onclick="clearDocxTemplate()">Clear</button>
         </div>
-        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa formatted letter editor).</div>
+        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).</div>
         <div class="doc-link-bar" style="margin-top: 8px;">
           <a
             href="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
@@ -518,9 +518,9 @@
       const el = document.getElementById('docxStatus');
       if (!el) return;
       if (cachedDocxBase64) {
-        el.textContent = `Naka-save sa browser: ${cachedDocxName || 'template.docx'}`;
+        el.textContent = `Naka-save sa browser: ${cachedDocxName || 'template.docx'} (direkta nga ma-fill sa Download .docx)`;
       } else {
-        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa formatted letter editor).';
+        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).';
       }
     }
 
@@ -763,6 +763,119 @@
       return lines;
     }
 
+    function base64ToUint8Array(b64) {
+      const binaryString = atob(b64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function buildPlaceholderMap(row) {
+      const map = {};
+      if (!row) return map;
+
+      Object.keys(row).forEach((key) => {
+        if (key === '_index') return;
+        const val = String(row[key] ?? '');
+        map[key] = val;
+        map[key.trim()] = val;
+        map[key.trim().toUpperCase()] = val;
+        map[key.trim().toLowerCase()] = val;
+        const slug = key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        if (slug) map[slug] = val;
+      });
+
+      const firstName = map['first_name'] || map['FIRST NAME'] || '';
+      const middleInitial = map['middle_initial'] || map['MIDDLE INITIAL'] || '';
+      const lastName = map['last_name'] || map['LAST NAME'] || '';
+      const fullName =
+        map['full_name'] ||
+        map['FULL NAME'] ||
+        [firstName, middleInitial, lastName].filter(Boolean).join(' ');
+      const properLast = map['proper_last_name'] || map['PROPER_LAST NAME'] || lastName;
+      const salutation = map['proper_ms_mr'] || map['PROPER_MS./MR.:'] || map['MR./MS.'] || '';
+
+      map.full_name = fullName;
+      map.FULL_NAME = fullName;
+      map.proper_last_name = properLast;
+      map.PROPER_LAST_NAME = properLast;
+      map.salutation = salutation;
+      map.SALUTATION = salutation;
+      return map;
+    }
+
+    function fillUploadedDocxTemplate(base64Data, row) {
+      if (!base64Data) return null;
+
+      try {
+        const bytes = base64ToUint8Array(base64Data);
+        const dataMap = buildPlaceholderMap(row);
+
+        if (typeof window.PizZip === 'function' && typeof window.docxtemplater === 'function') {
+          const zip = new window.PizZip(bytes);
+          const doc = new window.docxtemplater(zip, {
+            paragraphLoop: true,
+            linebreaks: true,
+            nullGetter: () => ''
+          });
+          doc.render(dataMap);
+          return doc.getZip().generate({
+            type: 'blob',
+            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          });
+        }
+
+        if (typeof window.JSZip === 'function') {
+          return window.JSZip.loadAsync(bytes).then((zip) => {
+            const xmlTargets = Object.keys(zip.files).filter(
+              (name) =>
+                name.startsWith('word/') &&
+                name.endsWith('.xml') &&
+                !zip.files[name].dir
+            );
+
+            const replaceInXml = (xmlStr) => {
+              return String(xmlStr).replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, token) => {
+                const cleanToken = String(token || '').trim();
+                const lookup =
+                  dataMap[cleanToken] ??
+                  dataMap[cleanToken.toUpperCase()] ??
+                  dataMap[cleanToken.toLowerCase()] ??
+                  dataMap[cleanToken.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')] ??
+                  '';
+                return escapeXml(lookup);
+              });
+            };
+
+            xmlTargets.forEach((fileName) => {
+              const fileObj = zip.file(fileName);
+              if (!fileObj) return;
+              fileObj.async('string').then(() => {});
+            });
+
+            return Promise.all(
+              xmlTargets.map(async (fileName) => {
+                const content = await zip.file(fileName).async('string');
+                zip.file(fileName, replaceInXml(content));
+              })
+            ).then(() =>
+              zip.generateAsync({
+                type: 'blob',
+                mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+              })
+            );
+          });
+        }
+      } catch (_) {
+        // Fall back to generated docx below if template placeholders fail
+      }
+
+      return null;
+    }
+
     function generateFallbackDocxBlob(lines) {
       const ZipCtor = getZipLibrary();
       if (!ZipCtor) return null;
@@ -807,21 +920,39 @@
       });
     }
 
-    function downloadEditedDocx() {
-      const lines = extractPlainLinesFromEditor();
-      const blob = generateFallbackDocxBlob(lines);
+    function triggerBlobDownload(blob, fileName) {
       if (!blob) return;
-
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function downloadEditedDocx() {
       const namePart =
         selectedRow && selectedRow['FULL NAME']
           ? String(selectedRow['FULL NAME']).trim().replace(/\s+/g, '_')
           : 'letter';
-      a.href = url;
-      a.download = `${namePart}.docx`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const fileName = `${namePart}.docx`;
+
+      if (cachedDocxBase64 && selectedRow) {
+        const templatedResult = fillUploadedDocxTemplate(cachedDocxBase64, selectedRow);
+        if (templatedResult) {
+          const blob = templatedResult instanceof Promise ? await templatedResult : templatedResult;
+          if (blob) {
+            triggerBlobDownload(blob, fileName);
+            return;
+          }
+        }
+      }
+
+      const lines = extractPlainLinesFromEditor();
+      const fallbackBlob = generateFallbackDocxBlob(lines);
+      if (fallbackBlob) {
+        triggerBlobDownload(fallbackBlob, fileName);
+      }
     }
 
     function escapeHtml(str) {
