@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEW TRACKER — Sheet to Letter Print</title>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.50.0/build/docxtemplater.js"></script>
   <style>
     :root {
       --blue: #0f4c81;
@@ -89,7 +86,7 @@
 
     .top-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 16px;
     }
 
@@ -180,11 +177,7 @@
     }
 
     .doc-link-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      margin-top: 8px;
       font-size: 12px;
     }
 
@@ -237,7 +230,7 @@
       background: #f8fbff;
     }
 
-    /* Preview & Edit Modal */
+    /* Preview & Print Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -257,8 +250,8 @@
       background: #fff;
       border-radius: 12px;
       width: 100%;
-      max-width: 920px;
-      max-height: 92vh;
+      max-width: 960px;
+      height: 90vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -275,66 +268,31 @@
     }
 
     .modal-body {
-      padding: 18px;
-      overflow-y: auto;
-      display: grid;
-      gap: 12px;
+      flex: 1;
+      padding: 14px 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: #eef2f6;
     }
 
-    /* Matches Word paragraph settings: Arial 11pt, Justified, Single line spacing, 0pt before/after, 0.63cm hanging indent */
-    .doc-editor {
+    #pubDocFrame {
+      flex: 1;
       width: 100%;
-      min-height: 560px;
-      padding: 48px 58px;
+      height: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 11pt;
-      line-height: 1.15;
-      color: #000;
       background: #fff;
-      text-align: justify;
-    }
-
-    .doc-editor:focus {
-      outline: 2px solid var(--blue);
-    }
-
-    .doc-editor p {
-      margin: 0 0 8pt 0;
-      text-align: justify;
-    }
-
-    .doc-editor .left-block {
-      text-align: left;
-      margin-bottom: 10pt;
-    }
-
-    .doc-editor .num-item {
-      padding-left: 0.63cm;
-      text-indent: -0.63cm;
-      margin-left: -0.16cm;
-      margin-bottom: 6pt;
-      text-align: justify;
-    }
-
-    .doc-editor .sub-item {
-      padding-left: 1.26cm;
-      text-indent: -0.5cm;
-      margin-left: -0.16cm;
-      margin-bottom: 4pt;
-      text-align: justify;
     }
 
     .modal-foot {
       padding: 12px 18px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
       background: #f8fafc;
     }
 
@@ -342,88 +300,48 @@
       .top-grid {
         grid-template-columns: 1fr;
       }
-
-      .doc-editor {
-        padding: 24px 20px;
-      }
-    }
-
-    /* Print multi-page cleanly without modal scroll clipping */
-    body.printing-letter > header,
-    body.printing-letter > main {
-      display: none !important;
-    }
-
-    body.printing-letter .modal-backdrop {
-      position: static !important;
-      display: block !important;
-      padding: 0 !important;
-      background: #fff !important;
-    }
-
-    body.printing-letter .modal {
-      max-width: none !important;
-      max-height: none !important;
-      overflow: visible !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    body.printing-letter .modal-head,
-    body.printing-letter .modal-body > .hint,
-    body.printing-letter .modal-foot {
-      display: none !important;
-    }
-
-    body.printing-letter .modal-body {
-      padding: 0 !important;
-      overflow: visible !important;
-      background: #fff !important;
-    }
-
-    body.printing-letter #printArea {
-      width: 100% !important;
-      min-height: auto !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      border: none !important;
-      border-radius: 0 !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      font-size: 11pt !important;
-      line-height: 1.15 !important;
-      color: #000 !important;
-      text-align: justify !important;
-    }
-
-    body.printing-letter #printArea p {
-      margin: 0 0 8pt 0 !important;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    body.printing-letter #printArea .left-block {
-      text-align: left !important;
-      margin-bottom: 10pt !important;
-    }
-
-    body.printing-letter #printArea .num-item {
-      padding-left: 0.63cm !important;
-      text-indent: -0.63cm !important;
-      margin-left: -0.16cm !important;
-      margin-bottom: 6pt !important;
-    }
-
-    body.printing-letter #printArea .sub-item {
-      padding-left: 1.26cm !important;
-      text-indent: -0.5cm !important;
-      margin-left: -0.16cm !important;
-      margin-bottom: 4pt !important;
     }
 
     @media print {
       @page {
         size: letter;
-        margin: 0.85in 0.85in;
+        margin: 0.5in;
+      }
+
+      body > header,
+      body > main,
+      .modal-head,
+      .modal-body > .hint,
+      .modal-foot {
+        display: none !important;
+      }
+
+      .modal-backdrop {
+        position: static !important;
+        display: block !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+
+      .modal {
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .modal-body {
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+
+      #pubDocFrame {
+        width: 100% !important;
+        height: 10in !important;
+        border: none !important;
       }
     }
   </style>
@@ -434,7 +352,7 @@
       <div class="brand-badge">NT</div>
       <div>
         <h1>NEW TRACKER</h1>
-        <p>Real-Time Google Sheet Tracker • Preview &amp; Edit Before Print</p>
+        <p>Real-Time Google Sheet Tracker • Direct Published Doc View &amp; Print</p>
       </div>
     </div>
     <div id="syncStatus" class="status-pill">Ready</div>
@@ -456,19 +374,23 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title">Word (.docx) Template &amp; Reference Doc</div>
+        <div class="panel-title">Published Google Doc Format Link</div>
         <div class="controls">
-          <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
-          <button class="btn-secondary" type="button" onclick="clearDocxTemplate()">Clear</button>
+          <input
+            id="docPubUrlInput"
+            type="text"
+            value="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
+          />
+          <button class="btn-primary" type="button" onclick="applyDocUrl()">Update Link</button>
         </div>
-        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).</div>
-        <div class="doc-link-bar" style="margin-top: 8px;">
+        <div class="doc-link-bar">
           <a
+            id="directDocLink"
             href="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open Reference Google Doc Format →
+            Open Published Google Doc in New Tab →
           </a>
         </div>
       </div>
@@ -496,98 +418,55 @@
     </section>
   </main>
 
-  <div id="previewModal" class="modal-backdrop">
+  <div id="printModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <strong>Preview &amp; Edit Before Print</strong>
-        <button class="btn-secondary" type="button" onclick="closeModal()">Close</button>
+        <strong id="modalTitle">Published Google Doc Format</strong>
+        <button class="btn-secondary" type="button" onclick="closePrintModal()">Close</button>
       </div>
       <div class="modal-body">
         <div class="hint" style="margin: 0;">
-          Pwede nimo i-edit direkta ang teksto sa ubos sa dili pa mo-click sa <strong>Print Now</strong> o <strong>Download .docx</strong> (para sa eksaktong header/logo &amp; Word layout, i-print ang na-download nga <strong>.docx</strong> sa Word).
+          Nagpakita direkta sa imong Published Google Doc format link (walay .docx download step).
         </div>
-        <div id="printArea" class="doc-editor" contenteditable="true"></div>
+        <iframe id="pubDocFrame" title="Published Google Doc Format"></iframe>
       </div>
       <div class="modal-foot">
-        <button class="btn-secondary" type="button" onclick="downloadEditedDocx()">Download .docx</button>
-        <div class="controls">
-          <button class="btn-secondary" type="button" onclick="closeModal()">Cancel</button>
-          <button class="btn-print" type="button" onclick="printLetterNow()">Print Now</button>
-        </div>
+        <button class="btn-secondary" type="button" onclick="closePrintModal()">Cancel</button>
+        <button class="btn-print" type="button" onclick="printDocFrame()">Print</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_DOCX_B64 = 'newTrackerDocxBase64';
-    const STORAGE_DOCX_NAME = 'newTrackerDocxName';
+    const DEFAULT_DOC_URL =
+      'https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub';
 
     let headers = [];
     let rows = [];
-    let selectedRow = null;
-    let cachedDocxBase64 = localStorage.getItem(STORAGE_DOCX_B64) || '';
-    let cachedDocxName = localStorage.getItem(STORAGE_DOCX_NAME) || '';
 
-    updateDocxStatus();
     connectGoogleSheet();
     setInterval(connectGoogleSheet, 15000);
 
-    window.addEventListener('afterprint', () => {
-      document.body.classList.remove('printing-letter');
-    });
-
-    function printLetterNow() {
-      document.body.classList.add('printing-letter');
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove('printing-letter');
-      }, 1000);
+    function getDocUrl() {
+      const input = document.getElementById('docPubUrlInput');
+      const raw = input ? input.value.trim() : '';
+      return raw || DEFAULT_DOC_URL;
     }
 
-    function getZipLibrary() {
-      if (typeof window.PizZip === 'function') return window.PizZip;
-      if (typeof window.JSZip === 'function') return window.JSZip;
-      return null;
+    function buildEmbedUrl(rawUrl) {
+      const clean = String(rawUrl || DEFAULT_DOC_URL).trim();
+      if (clean.includes('embedded=true')) return clean;
+      return clean + (clean.includes('?') ? '&embedded=true' : '?embedded=true');
     }
 
-    function updateDocxStatus() {
-      const el = document.getElementById('docxStatus');
-      if (!el) return;
-      if (cachedDocxBase64) {
-        el.textContent = `Naka-save sa browser: ${cachedDocxName || 'template.docx'} (direkta nga ma-fill sa Download .docx)`;
-      } else {
-        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).';
+    function applyDocUrl() {
+      const url = getDocUrl();
+      const linkEl = document.getElementById('directDocLink');
+      if (linkEl) linkEl.href = url;
+      const frame = document.getElementById('pubDocFrame');
+      if (frame && document.getElementById('printModal').classList.contains('open')) {
+        frame.src = buildEmbedUrl(url);
       }
-    }
-
-    function handleDocxUpload(e) {
-      const file = e.target && e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        const parts = result.split(',');
-        cachedDocxBase64 = parts.length > 1 ? parts[1] : '';
-        cachedDocxName = file.name;
-        try {
-          localStorage.setItem(STORAGE_DOCX_B64, cachedDocxBase64);
-          localStorage.setItem(STORAGE_DOCX_NAME, cachedDocxName);
-        } catch (_) {
-          // Ignore storage quota errors on large files
-        }
-        updateDocxStatus();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearDocxTemplate() {
-      cachedDocxBase64 = '';
-      cachedDocxName = '';
-      localStorage.removeItem(STORAGE_DOCX_B64);
-      localStorage.removeItem(STORAGE_DOCX_NAME);
-      const input = document.getElementById('docxInput');
-      if (input) input.value = '';
-      updateDocxStatus();
     }
 
     async function connectGoogleSheet() {
@@ -604,7 +483,7 @@
         parseCsv(csvText);
         renderTable();
         if (statusEl) statusEl.textContent = `Live • ${rows.length} rows`;
-      } catch (err) {
+      } catch (_) {
         if (statusEl) statusEl.textContent = 'Sync error';
         const bodyEl = document.getElementById('tableBody');
         if (bodyEl) {
@@ -698,7 +577,7 @@
             <tr>
               ${cells}
               <td>
-                <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Print</button>
+                <button class="btn-print" type="button" onclick="openDocForRow(${r._index})">Print</button>
               </td>
             </tr>
           `;
@@ -706,281 +585,38 @@
         .join('');
     }
 
-    function buildFormattedLetterHtml(row) {
-      const getVal = (...keys) => {
-        for (const k of keys) {
-          if (row[k] !== undefined && String(row[k]).trim() !== '') {
-            return String(row[k]).trim();
-          }
-        }
-        return '';
-      };
-
-      const letterDate = getVal('JOB OFFER DATE', 'DATE');
-      const salutation = getVal('PROPER_MS./MR.:', 'MR./MS.');
-      const fullName =
-        getVal('FULL NAME') ||
-        [getVal('FIRST NAME'), getVal('MIDDLE INITIAL'), getVal('LAST NAME')]
-          .filter(Boolean)
-          .join(' ');
-      const properLast = getVal('PROPER_LAST NAME') || getVal('LAST NAME');
-      const city = getVal('CITY/MUNICIPALITY');
-      const province = getVal('PROVINCE');
-      const position = getVal('POSITION', 'OFFERED POSITION');
-      const unit = getVal('DIVISION/SECTION/PROGRAM');
-      const supervisor = getVal('REGIONAL PROGRAM COORDINATOR/SECTION HEAD');
-      const gross = getVal('MONTHLY GROSS');
-      const duration = getVal('CONTRACT DURATION');
-      const reportDate = getVal('DATE OF NOTICE (EMAIL)');
-      const assumptionDate = getVal('ASSUMPTION DATE (TENTATIVE DATE)');
-      const coordinator = getVal('ONBOARDING COORDINATOR');
-      const mobile = getVal('MOBILE NUMBER');
-
-      const addrHtml = [
-        fullName ? `<strong>${escapeHtml(fullName)}</strong>` : '',
-        city ? `${escapeHtml(city)},` : '',
-        province ? escapeHtml(province) : ''
-      ]
-        .filter(Boolean)
-        .join('<br>');
-
-      const dearText = `Dear <strong><em>${escapeHtml(salutation ? salutation + ' ' : '')}${escapeHtml(properLast)}:</em></strong>`;
-
-      return [
-        `<p class="left-block">${escapeHtml(letterDate)}</p>`,
-        `<p class="left-block">${addrHtml}</p>`,
-        `<p class="left-block">${dearText}</p>`,
-        `<p>Congratulations!</p>`,
-        `<p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>`,
-        `<p>The position we are offering of which you applied for is <strong>${escapeHtml(position)}</strong> which is based within <strong>Field Office Caraga</strong>. Hence, the terms of reference of the position are as follows;</p>`,
-        `<p class="num-item">1. This position is assigned or shall report to the <strong>${escapeHtml(unit)}</strong> under the supervision of the Regional Program Coordinator, <strong>${escapeHtml(supervisor)}</strong>.</p>`,
-        `<p class="num-item">2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete <strong>forty (40) hours per week</strong>. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)</p>`,
-        `<p class="num-item">3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.</p>`,
-        `<p class="num-item">4. The monthly gross compensation is <strong>Php ${escapeHtml(gross)}</strong> and having NO extra or other benefits as inherent for a Contract of Service employment basis.</p>`,
-        `<p class="num-item">5. The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>`,
-        `<p>Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>`,
-        `<p class="num-item">1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>`,
-        `<p class="sub-item">1. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
-        `<p class="sub-item">2. Signing of contract and job offer;</p>`,
-        `<p>Tentative assumption date is on <strong>${escapeHtml(assumptionDate)}</strong>. For onboarding concerns, please coordinate with <strong>${escapeHtml(coordinator)}</strong> (${escapeHtml(mobile)}).</p>`
-      ].join('\n');
-    }
-
-    function openEditBeforePrint(index) {
+    function openDocForRow(index) {
       const row = rows.find((r) => r._index === index);
-      if (!row) return;
-      selectedRow = row;
-      const area = document.getElementById('printArea');
-      if (area) area.innerHTML = buildFormattedLetterHtml(row);
-      const modal = document.getElementById('previewModal');
+      const titleEl = document.getElementById('modalTitle');
+      if (titleEl) {
+        const label = row && row['FULL NAME'] ? ` — ${row['FULL NAME']}` : '';
+        titleEl.textContent = `Published Google Doc Format${label}`;
+      }
+      const frame = document.getElementById('pubDocFrame');
+      if (frame) {
+        frame.src = buildEmbedUrl(getDocUrl());
+      }
+      const modal = document.getElementById('printModal');
       if (modal) modal.classList.add('open');
     }
 
-    function closeModal() {
-      const modal = document.getElementById('previewModal');
+    function closePrintModal() {
+      const modal = document.getElementById('printModal');
       if (modal) modal.classList.remove('open');
     }
 
-    function extractPlainLinesFromEditor() {
-      const area = document.getElementById('printArea');
-      if (!area) return [];
-      const blocks = area.querySelectorAll('p, div');
-      if (!blocks.length) {
-        return String(area.innerText || '').split(/\r?\n/);
-      }
-      const lines = [];
-      blocks.forEach((el) => {
-        if (el === area) return;
-        const txt = String(el.innerText || '').replace(/\u00a0/g, ' ');
-        lines.push(txt);
-      });
-      return lines;
-    }
-
-    function base64ToUint8Array(b64) {
-      const binaryString = atob(b64);
-      const len = binaryString.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      return bytes;
-    }
-
-    function buildPlaceholderMap(row) {
-      const map = {};
-      if (!row) return map;
-
-      Object.keys(row).forEach((key) => {
-        if (key === '_index') return;
-        const val = String(row[key] ?? '');
-        map[key] = val;
-        map[key.trim()] = val;
-        map[key.trim().toUpperCase()] = val;
-        map[key.trim().toLowerCase()] = val;
-        const slug = key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-        if (slug) map[slug] = val;
-      });
-
-      const firstName = map['first_name'] || map['FIRST NAME'] || '';
-      const middleInitial = map['middle_initial'] || map['MIDDLE INITIAL'] || '';
-      const lastName = map['last_name'] || map['LAST NAME'] || '';
-      const fullName =
-        map['full_name'] ||
-        map['FULL NAME'] ||
-        [firstName, middleInitial, lastName].filter(Boolean).join(' ');
-      const properLast = map['proper_last_name'] || map['PROPER_LAST NAME'] || lastName;
-      const salutation = map['proper_ms_mr'] || map['PROPER_MS./MR.:'] || map['MR./MS.'] || '';
-
-      map.full_name = fullName;
-      map.FULL_NAME = fullName;
-      map.proper_last_name = properLast;
-      map.PROPER_LAST_NAME = properLast;
-      map.salutation = salutation;
-      map.SALUTATION = salutation;
-      return map;
-    }
-
-    function fillUploadedDocxTemplate(base64Data, row) {
-      if (!base64Data) return null;
-
+    function printDocFrame() {
+      const frame = document.getElementById('pubDocFrame');
       try {
-        const bytes = base64ToUint8Array(base64Data);
-        const dataMap = buildPlaceholderMap(row);
-
-        if (typeof window.PizZip === 'function' && typeof window.docxtemplater === 'function') {
-          const zip = new window.PizZip(bytes);
-          const doc = new window.docxtemplater(zip, {
-            paragraphLoop: true,
-            linebreaks: true,
-            nullGetter: () => ''
-          });
-          doc.render(dataMap);
-          return doc.getZip().generate({
-            type: 'blob',
-            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-          });
-        }
-
-        if (typeof window.JSZip === 'function') {
-          return window.JSZip.loadAsync(bytes).then((zip) => {
-            const xmlTargets = Object.keys(zip.files).filter(
-              (name) =>
-                name.startsWith('word/') &&
-                name.endsWith('.xml') &&
-                !zip.files[name].dir
-            );
-
-            const replaceInXml = (xmlStr) => {
-              return String(xmlStr).replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, token) => {
-                const cleanToken = String(token || '').trim();
-                const lookup =
-                  dataMap[cleanToken] ??
-                  dataMap[cleanToken.toUpperCase()] ??
-                  dataMap[cleanToken.toLowerCase()] ??
-                  dataMap[cleanToken.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')] ??
-                  '';
-                return escapeXml(lookup);
-              });
-            };
-
-            return Promise.all(
-              xmlTargets.map(async (fileName) => {
-                const content = await zip.file(fileName).async('string');
-                zip.file(fileName, replaceInXml(content));
-              })
-            ).then(() =>
-              zip.generateAsync({
-                type: 'blob',
-                mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-              })
-            );
-          });
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          return;
         }
       } catch (_) {
-        // Fall back to generated docx below if template placeholders fail
+        // Cross-origin iframe fallback to window.print()
       }
-
-      return null;
-    }
-
-    function generateFallbackDocxBlob(lines) {
-      const ZipCtor = getZipLibrary();
-      if (!ZipCtor) return null;
-
-      const xmlParas = (lines || [])
-        .map((line) => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`)
-        .join('');
-
-      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>
-    ${xmlParas}
-    <w:sectPr>
-      <w:pgSz w:w="12240" w:h="15840"/>
-      <w:pgMar w:top="1080" w:right="1224" w:bottom="1080" w:left="1224"/>
-    </w:sectPr>
-  </w:body>
-</w:document>`;
-
-      const zip = new ZipCtor();
-      zip.file(
-        '[Content_Types].xml',
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`
-      );
-      zip.file(
-        '_rels/.rels',
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`
-      );
-      zip.file('word/document.xml', docXml);
-
-      return zip.generate({
-        type: 'blob',
-        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      });
-    }
-
-    function triggerBlobDownload(blob, fileName) {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    async function downloadEditedDocx() {
-      const namePart =
-        selectedRow && selectedRow['FULL NAME']
-          ? String(selectedRow['FULL NAME']).trim().replace(/\s+/g, '_')
-          : 'letter';
-      const fileName = `${namePart}.docx`;
-
-      if (cachedDocxBase64 && selectedRow) {
-        const templatedResult = fillUploadedDocxTemplate(cachedDocxBase64, selectedRow);
-        if (templatedResult) {
-          const blob = templatedResult instanceof Promise ? await templatedResult : templatedResult;
-          if (blob) {
-            triggerBlobDownload(blob, fileName);
-            return;
-          }
-        }
-      }
-
-      const lines = extractPlainLinesFromEditor();
-      const fallbackBlob = generateFallbackDocxBlob(lines);
-      if (fallbackBlob) {
-        triggerBlobDownload(fallbackBlob, fileName);
-      }
+      window.print();
     }
 
     function escapeHtml(str) {
@@ -989,15 +625,6 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-    }
-
-    function escapeXml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
     }
   </script>
 </body>
