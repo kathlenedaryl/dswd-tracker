@@ -371,7 +371,7 @@
       outline: 2px solid var(--blue);
     }
 
-    /* Letterhead Logos matching reference photo */
+    /* Letterhead Logos - dili na ma-stretch */
     .doc-editor .letterhead-wrap {
       display: flex;
       align-items: center;
@@ -380,26 +380,25 @@
     }
 
     .doc-editor .dswd-block {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: stretch;
-      width: fit-content;
+      display: inline-block;
+      width: 195px;
     }
 
     .doc-editor .logo-dswd {
-      height: 52px;
-      width: auto;
+      width: 100%;
+      height: auto;
       display: block;
     }
 
     .doc-editor .dswd-region-bar {
+      width: 100%;
       background-color: #26338a;
       color: #ffffff;
       font-family: Arial, Helvetica, sans-serif;
       font-size: 9pt;
       font-weight: 700;
       text-align: center;
-      padding: 2.5px 6px;
+      padding: 3px 4px;
       margin-top: 3px;
       letter-spacing: 0.2px;
       -webkit-print-color-adjust: exact;
@@ -407,7 +406,7 @@
     }
 
     .doc-editor .logo-bagong {
-      height: 70px;
+      height: 72px;
       width: auto;
       display: block;
     }
@@ -423,23 +422,23 @@
     }
 
     .doc-editor .num-item {
-      padding-left: 0.63cm;
-      text-indent: -0.63cm;
-      margin-left: -0.16cm;
+      padding-left: 0.65cm;
+      text-indent: -0.65cm;
+      margin-left: 0;
       margin-bottom: 6pt;
       text-align: justify;
     }
 
     .doc-editor .sub-item {
-      padding-left: 1.26cm;
+      padding-left: 1.25cm;
       text-indent: -0.5cm;
-      margin-left: -0.16cm;
+      margin-left: 0;
       margin-bottom: 4pt;
       text-align: justify;
     }
 
     .doc-editor .sub-note {
-      padding-left: 0.63cm;
+      padding-left: 0.65cm;
       margin-bottom: 6pt;
       text-align: justify;
     }
@@ -518,7 +517,7 @@
       }
     }
 
-    /* Print Mode */
+    /* Print Mode - fixed text cutoff & numbering */
     body.printing-letter > header,
     body.printing-letter > main {
       display: none !important;
@@ -532,6 +531,7 @@
     }
 
     body.printing-letter .modal {
+      display: block !important;
       max-width: none !important;
       max-height: none !important;
       overflow: visible !important;
@@ -546,6 +546,7 @@
     }
 
     body.printing-letter .modal-body {
+      display: block !important;
       padding: 0 !important;
       overflow: visible !important;
       background: #fff !important;
@@ -555,7 +556,7 @@
       width: 100% !important;
       height: auto !important;
       min-height: auto !important;
-      padding: 0 0 42pt 0 !important;
+      padding: 0 !important;
       margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -571,15 +572,21 @@
       display: flex !important;
       align-items: center !important;
       gap: 20px !important;
-      margin-bottom: 20pt !important;
+      margin-bottom: 18pt !important;
+    }
+
+    body.printing-letter #printArea .dswd-block {
+      display: inline-block !important;
+      width: 195px !important;
     }
 
     body.printing-letter #printArea .logo-dswd {
-      height: 52px !important;
-      width: auto !important;
+      width: 100% !important;
+      height: auto !important;
     }
 
     body.printing-letter #printArea .dswd-region-bar {
+      width: 100% !important;
       background-color: #26338a !important;
       color: #ffffff !important;
       -webkit-print-color-adjust: exact !important;
@@ -587,14 +594,12 @@
     }
 
     body.printing-letter #printArea .logo-bagong {
-      height: 70px !important;
+      height: 72px !important;
       width: auto !important;
     }
 
     body.printing-letter #printArea p {
       margin: 0 0 8pt 0 !important;
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
 
     body.printing-letter #printArea .left-block {
@@ -603,40 +608,39 @@
     }
 
     body.printing-letter #printArea .num-item {
-      padding-left: 0.63cm !important;
-      text-indent: -0.63cm !important;
-      margin-left: -0.16cm !important;
+      padding-left: 0.65cm !important;
+      text-indent: -0.65cm !important;
+      margin-left: 0 !important;
       margin-bottom: 6pt !important;
     }
 
     body.printing-letter #printArea .sub-item {
-      padding-left: 1.26cm !important;
+      padding-left: 1.25cm !important;
       text-indent: -0.5cm !important;
-      margin-left: -0.16cm !important;
+      margin-left: 0 !important;
       margin-bottom: 4pt !important;
     }
 
     body.printing-letter #printArea .sub-note {
-      padding-left: 0.63cm !important;
+      padding-left: 0.65cm !important;
       margin-bottom: 6pt !important;
     }
 
     body.printing-letter #printArea .doc-footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
+      position: static !important;
+      margin-top: 24pt !important;
+      padding-top: 6pt !important;
+      border-top: 1px solid #000 !important;
       font-size: 8.5pt !important;
-      border-top: 1px solid #000;
-      padding-top: 4pt;
-      text-align: center;
+      text-align: center !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     @media print {
       @page {
         size: letter;
-        margin: 0.6in 0.85in 0.7in 0.85in;
+        margin: 0.65in 0.8in;
       }
     }
   </style>
