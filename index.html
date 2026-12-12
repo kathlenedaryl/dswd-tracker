@@ -308,6 +308,13 @@
         margin: 0.5in;
       }
 
+      html,
+      body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+
       body > header,
       body > main,
       .modal-head,
@@ -319,6 +326,8 @@
       .modal-backdrop {
         position: static !important;
         display: block !important;
+        height: auto !important;
+        overflow: visible !important;
         padding: 0 !important;
         background: #fff !important;
       }
@@ -327,21 +336,27 @@
         width: 100% !important;
         max-width: none !important;
         height: auto !important;
+        max-height: none !important;
         overflow: visible !important;
         border-radius: 0 !important;
         box-shadow: none !important;
       }
 
       .modal-body {
+        display: block !important;
+        height: auto !important;
         padding: 0 !important;
         overflow: visible !important;
         background: #fff !important;
       }
 
       #pubDocFrame {
+        display: block !important;
         width: 100% !important;
-        height: 10in !important;
+        height: auto !important;
+        min-height: 20in !important;
         border: none !important;
+        overflow: visible !important;
       }
     }
   </style>
@@ -426,7 +441,7 @@
       </div>
       <div class="modal-body">
         <div class="hint" style="margin: 0;">
-          Nagpakita direkta sa imong Published Google Doc format link (walay .docx download step).
+          Nagpakita direkta sa imong Published Google Doc format link.
         </div>
         <iframe id="pubDocFrame" title="Published Google Doc Format"></iframe>
       </div>
