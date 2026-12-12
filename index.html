@@ -230,10 +230,22 @@
       background: var(--green-dark);
     }
 
+    .btn-edit {
+      background: var(--blue);
+      color: #fff;
+      padding: 7px 11px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-edit:hover {
+      background: var(--blue-dark);
+    }
+
     .btn-print {
       background: var(--red);
       color: #fff;
-      padding: 7px 13px;
+      padding: 7px 11px;
       font-size: 12px;
       white-space: nowrap;
     }
@@ -250,6 +262,13 @@
     .btn-sm {
       padding: 5px 10px;
       font-size: 11.5px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
     }
 
     .hint {
@@ -765,7 +784,7 @@
       <div class="brand-badge">NT</div>
       <div>
         <h1>NEW TRACKER</h1>
-        <p>Real-Time Google Sheet Tracker • Add Record, Preview &amp; Print</p>
+        <p>Real-Time Google Sheet Tracker • Add, Edit/View &amp; Print</p>
       </div>
     </div>
     <div class="header-right">
@@ -790,7 +809,7 @@
             />
             <button class="btn-primary" type="button" onclick="connectGoogleSheet()">Sync Now</button>
           </div>
-          <div class="hint">Real-time sync (0 delay) para sa pag-basa ug pag-save sa Google Sheet.</div>
+          <div class="hint">Real-time sync (0 delay) para sa pag-basa, pag-add, ug pag-edit sa Google Sheet.</div>
         </div>
 
         <div class="sub-panel">
@@ -844,7 +863,7 @@
               <th>Position</th>
               <th>Division / Program</th>
               <th>Status</th>
-              <th style="width: 130px;">Action</th>
+              <th style="width: 210px;">Action</th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -855,15 +874,15 @@
     </section>
   </main>
 
-  <!-- ADD NEW RECORD MODAL -->
+  <!-- ADD / EDIT APPLICANT MODAL -->
   <div id="addModal" class="modal-backdrop">
     <div class="modal modal-form">
       <div class="modal-head">
-        <strong>+ Add New Record to Google Sheet</strong>
+        <strong id="addModalTitle">+ Add New Record to Google Sheet</strong>
         <button class="btn-secondary" type="button" onclick="closeAddModal()">Close</button>
       </div>
       <div class="modal-body form-body">
-        <form id="addRecordForm" onsubmit="submitNewRecord(event)">
+        <form id="addRecordForm" onsubmit="submitRecordForm(event)">
           <div class="form-section-title">1. Personal Information</div>
           <div class="form-grid-3">
             <div class="form-group">
@@ -900,6 +919,7 @@
             <div class="form-group">
               <label for="fProvince">Province</label>
               <select id="fProvince" onchange="onProvinceChange()" required></select>
+              <input id="fProvinceCustom" type="text" placeholder="Type Province..." style="display:none; margin-top:4px;" />
             </div>
             <div class="form-group">
               <label for="fCity">City / Municipality</label>
@@ -977,7 +997,10 @@
       </div>
       <div class="modal-foot">
         <button class="btn-secondary" type="button" onclick="closeAddModal()">Cancel</button>
-        <button id="btnSaveRecord" class="btn-success" type="submit" form="addRecordForm">Save to Google Sheet</button>
+        <div class="controls">
+          <button id="btnSaveAndPrint" class="btn-primary" type="button" style="display:none;" onclick="saveAndOpenPreview()">Save &amp; Preview Print</button>
+          <button id="btnSaveRecord" class="btn-success" type="submit" form="addRecordForm">Save to Google Sheet</button>
+        </div>
       </div>
     </div>
   </div>
@@ -991,12 +1014,15 @@
       </div>
       <div class="modal-body">
         <div class="hint" style="margin: 0 0 10px 0;">
-          Ang data sa gipili nimong row ang na-load sa ubos. Pwede nimo i-edit direkta ang sulod sa dili pa mo-click sa <strong>Download .docx</strong> o <strong>Print Now</strong>.
+          Ang data sa gipili nimong row ang na-load sa ubos. Pwede nimo i-edit direkta ang sulod o i-click ang <strong>Edit Applicant Data</strong> kung naay usbon sa record.
         </div>
         <div id="printArea" class="doc-editor" contenteditable="true"></div>
       </div>
       <div class="modal-foot">
-        <button class="btn-secondary" type="button" onclick="downloadFilledDocx()">Download .docx</button>
+        <div class="controls">
+          <button class="btn-secondary" type="button" onclick="downloadFilledDocx()">Download .docx</button>
+          <button class="btn-edit" type="button" onclick="editCurrentPreviewRow()">✎ Edit Applicant Data</button>
+        </div>
         <div class="controls">
           <button class="btn-secondary" type="button" onclick="resetSelectedRowPreview()">Reset Row Data</button>
           <button class="btn-secondary" type="button" onclick="closeModal()">Cancel</button>
@@ -1015,7 +1041,6 @@
     const STORAGE_LOGO_DSWD = 'newTrackerCachedDswdLogoV1';
     const STORAGE_LOGO_BAGONG = 'newTrackerCachedBagongLogoV1';
 
-    // Caraga Provinces & Municipalities/Cities
     const LOCATION_DATA = {
       'Agusan del Norte': [
         'Buenavista', 'Butuan City', 'Cabadbaran City', 'Carmen', 'Jabonga',
@@ -1063,13 +1088,15 @@
     let headers = [];
     let rows = [];
     let selectedRow = null;
+    let editingRowIndex = null;
+    let openPreviewAfterSave = false;
+
     let cachedDocxBase64 = localStorage.getItem(STORAGE_DOCX_B64) || '';
     let cachedDocxName = localStorage.getItem(STORAGE_DOCX_NAME) || '';
     let printedRows = JSON.parse(localStorage.getItem(STORAGE_PRINTED) || '{}');
     let customPrograms = JSON.parse(localStorage.getItem(STORAGE_PROGRAMS) || '[]');
     let localPendingRows = JSON.parse(localStorage.getItem(STORAGE_LOCAL_ROWS) || '[]');
 
-    // Fast Logo Caching (auto-compresses large PNGs once in background for instant 0ms preview/print)
     let dswdLogoSrc = localStorage.getItem(STORAGE_LOGO_DSWD) || 'dswd-logo.png';
     let bagongLogoSrc = localStorage.getItem(STORAGE_LOGO_BAGONG) || 'bagong.png';
 
@@ -1122,7 +1149,18 @@
       return d.toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' });
     }
 
-    /* ---------- DROPDOWNS & ADD RECORD MODAL ---------- */
+    function parseToIsoDate(dateStr) {
+      if (!dateStr) return new Date().toISOString().split('T')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return dateStr.trim();
+      const parsed = new Date(dateStr);
+      if (isNaN(parsed.getTime())) return new Date().toISOString().split('T')[0];
+      const yyyy = parsed.getFullYear();
+      const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+      const dd = String(parsed.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    /* ---------- DROPDOWNS & ADD / EDIT MODAL ---------- */
     function initLocationDropdowns() {
       const provSelect = document.getElementById('fProvince');
       if (!provSelect) return;
@@ -1134,16 +1172,20 @@
 
     function onProvinceChange() {
       const prov = document.getElementById('fProvince').value;
+      const provCustom = document.getElementById('fProvinceCustom');
       const citySelect = document.getElementById('fCity');
       const customCity = document.getElementById('fCityCustom');
       const cities = LOCATION_DATA[prov] || ['__CUSTOM__'];
 
       if (cities[0] === '__CUSTOM__') {
+        provCustom.style.display = 'block';
         citySelect.style.display = 'none';
         citySelect.required = false;
         customCity.style.display = 'block';
         customCity.required = true;
       } else {
+        provCustom.style.display = 'none';
+        provCustom.value = '';
         citySelect.style.display = 'block';
         citySelect.required = true;
         customCity.style.display = 'none';
@@ -1218,25 +1260,158 @@
     }
 
     function openAddModal() {
+      editingRowIndex = null;
+      openPreviewAfterSave = false;
+
+      document.getElementById('addModalTitle').textContent = '+ Add New Record to Google Sheet';
+      document.getElementById('btnSaveRecord').textContent = 'Save to Google Sheet';
+      document.getElementById('btnSaveAndPrint').style.display = 'none';
+
       const today = new Date().toISOString().split('T')[0];
-      if (!document.getElementById('fOfferDate').value) {
-        document.getElementById('fOfferDate').value = today;
-      }
-      if (!document.getElementById('fReportDate').value) {
-        document.getElementById('fReportDate').value = today;
-      }
-      if (!document.getElementById('fAssumptionDate').value) {
-        document.getElementById('fAssumptionDate').value = today;
-      }
+      document.getElementById('fSalutation').value = 'MS.';
+      document.getElementById('fFirstName').value = '';
+      document.getElementById('fMiddleInitial').value = '';
+      document.getElementById('fLastName').value = '';
+      document.getElementById('fOfferDate').value = today;
+      document.getElementById('fMobile').value = '0966 149 1887';
+
+      document.getElementById('fProvince').value = 'Agusan del Norte';
+      onProvinceChange();
+      document.getElementById('fBarangay').value = '';
+
+      initProgramDropdown();
+      document.getElementById('fPosition').value = '';
+      document.getElementById('fGross').value = '';
+      document.getElementById('fDuration').value = 'December 31, 2026';
+      document.getElementById('fReportDate').value = today;
+      document.getElementById('fAssumptionDate').value = today;
+      document.getElementById('fCoordinator').value = 'Jaffie Ken M. Cañas';
+
       document.getElementById('addFormStatus').textContent = '';
       document.getElementById('addModal').classList.add('open');
+    }
+
+    function openEditApplicantModal(index) {
+      const row = rows.find((r) => r._index === index);
+      if (!row) return;
+
+      editingRowIndex = index;
+      openPreviewAfterSave = false;
+
+      const fullName = getField(row, ['FULL NAME', 'NAME']);
+      document.getElementById('addModalTitle').textContent = `✎ Edit / View Applicant — ${fullName || 'Record'}`;
+      document.getElementById('btnSaveRecord').textContent = 'Update Record';
+      document.getElementById('btnSaveAndPrint').style.display = 'inline-block';
+
+      // Salutation
+      const salRaw = getField(row, ['MR./MS.', 'PROPER_MS./MR.:', 'SALUTATION']).toUpperCase();
+      document.getElementById('fSalutation').value = salRaw.startsWith('MR') ? 'MR.' : 'MS.';
+
+      // Name parts
+      let firstName = getField(row, ['FIRST NAME']);
+      let middleInitial = getField(row, ['MIDDLE INITIAL', 'MI']);
+      let lastName = getField(row, ['LAST NAME', 'PROPER_LAST NAME']);
+      if (!firstName && !lastName && fullName) {
+        const parts = fullName.trim().split(/\s+/);
+        lastName = parts.pop() || '';
+        firstName = parts.join(' ');
+      }
+      document.getElementById('fFirstName').value = firstName;
+      document.getElementById('fMiddleInitial').value = middleInitial;
+      document.getElementById('fLastName').value = lastName;
+
+      // Dates & Mobile
+      document.getElementById('fOfferDate').value = parseToIsoDate(getField(row, ['JOB OFFER DATE', 'DATE', 'OFFER DATE']));
+      document.getElementById('fMobile').value = getField(row, ['MOBILE NUMBER', 'CONTACT NUMBER', 'MOBILE']) || '0966 149 1887';
+
+      // Address: Province -> City -> Barangay
+      const provVal = getField(row, ['PROVINCE']);
+      const cityRaw = getField(row, ['CITY/MUNICIPALITY', 'CITY', 'MUNICIPALITY']);
+      let brgyVal = getField(row, ['BARANGAY']);
+      let cityOnly = cityRaw;
+
+      if (!brgyVal && cityRaw.includes(',')) {
+        const splitAddr = cityRaw.split(',');
+        brgyVal = splitAddr[0].trim();
+        cityOnly = splitAddr.slice(1).join(',').trim();
+      }
+
+      const matchedProv = Object.keys(LOCATION_DATA).find(
+        (p) => p.toLowerCase() === provVal.toLowerCase()
+      );
+
+      if (matchedProv && matchedProv !== 'Other / Outside Caraga') {
+        document.getElementById('fProvince').value = matchedProv;
+        onProvinceChange();
+        const cities = LOCATION_DATA[matchedProv] || [];
+        const matchedCity = cities.find((c) => c.toLowerCase() === cityOnly.toLowerCase());
+        if (matchedCity) {
+          document.getElementById('fCity').value = matchedCity;
+        } else {
+          document.getElementById('fProvince').value = 'Other / Outside Caraga';
+          onProvinceChange();
+          document.getElementById('fProvinceCustom').value = provVal;
+          document.getElementById('fCityCustom').value = cityOnly;
+        }
+      } else {
+        document.getElementById('fProvince').value = 'Other / Outside Caraga';
+        onProvinceChange();
+        document.getElementById('fProvinceCustom').value = provVal;
+        document.getElementById('fCityCustom').value = cityOnly;
+      }
+      document.getElementById('fBarangay').value = brgyVal;
+
+      // Program & Supervisor
+      const progVal = getField(row, ['DIVISION/SECTION/PROGRAM', 'DIVISION', 'SECTION', 'PROGRAM']);
+      const supVal = getField(row, ['REGIONAL PROGRAM COORDINATOR/SECTION HEAD', 'SUPERVISOR', 'SECTION HEAD']);
+      let allProgs = getAllPrograms();
+      let progIdx = allProgs.findIndex(
+        (p) => p.program.toLowerCase() === progVal.toLowerCase()
+      );
+      if (progIdx === -1 && progVal) {
+        customPrograms.push({ area: 'Sheet', program: progVal, supervisor: supVal });
+        initProgramDropdown();
+        progIdx = getAllPrograms().length - 1;
+      }
+      if (progIdx >= 0) {
+        document.getElementById('fProgram').value = String(progIdx);
+      }
+      document.getElementById('fSupervisor').value = supVal;
+
+      // Position & Contract
+      document.getElementById('fPosition').value = getField(row, ['POSITION', 'OFFERED POSITION']);
+      document.getElementById('fGross').value = getField(row, ['MONTHLY GROSS', 'GROSS', 'SALARY', 'COMPENSATION']);
+      document.getElementById('fDuration').value = getField(row, ['CONTRACT DURATION', 'DURATION']) || 'December 31, 2026';
+      document.getElementById('fReportDate').value = parseToIsoDate(getField(row, ['DATE OF NOTICE (EMAIL)', 'REPORT DATE', 'DATE OF NOTICE']));
+      document.getElementById('fAssumptionDate').value = parseToIsoDate(getField(row, ['ASSUMPTION DATE (TENTATIVE DATE)', 'ASSUMPTION DATE']));
+      document.getElementById('fCoordinator').value = getField(row, ['ONBOARDING COORDINATOR', 'COORDINATOR']) || 'Jaffie Ken M. Cañas';
+
+      document.getElementById('addFormStatus').textContent = '';
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    function editCurrentPreviewRow() {
+      if (!selectedRow) return;
+      const idx = selectedRow._index;
+      closeModal();
+      openEditApplicantModal(idx);
+    }
+
+    function saveAndOpenPreview() {
+      openPreviewAfterSave = true;
+      const form = document.getElementById('addRecordForm');
+      if (form.requestSubmit) {
+        form.requestSubmit();
+      } else {
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+      }
     }
 
     function closeAddModal() {
       document.getElementById('addModal').classList.remove('open');
     }
 
-    async function submitNewRecord(e) {
+    async function submitRecordForm(e) {
       e.preventDefault();
       const webAppUrl = document.getElementById('webAppUrlInput').value.trim();
       const statusEl = document.getElementById('addFormStatus');
@@ -1254,14 +1429,15 @@
       const lastName = document.getElementById('fLastName').value.trim().toUpperCase();
       const fullName = [firstName, middleInitial, lastName].filter(Boolean).join(' ');
 
-      let province = document.getElementById('fProvince').value.trim();
-      let city =
-        province === 'Other / Outside Caraga'
-          ? document.getElementById('fCityCustom').value.trim()
-          : document.getElementById('fCity').value.trim();
+      const provSelectVal = document.getElementById('fProvince').value.trim();
+      let province = provSelectVal === 'Other / Outside Caraga'
+        ? document.getElementById('fProvinceCustom').value.trim()
+        : provSelectVal;
+      let city = provSelectVal === 'Other / Outside Caraga'
+        ? document.getElementById('fCityCustom').value.trim()
+        : document.getElementById('fCity').value.trim();
       const barangay = document.getElementById('fBarangay').value.trim();
       const cityDisplay = barangay ? `${barangay}, ${city}` : city;
-      if (province === 'Other / Outside Caraga') province = '';
 
       const progIdx = Number(document.getElementById('fProgram').value);
       const progObj = getAllPrograms()[progIdx] || { program: '' };
@@ -1291,11 +1467,19 @@
         'MOBILE NUMBER': document.getElementById('fMobile').value.trim()
       };
 
+      const isEdit = editingRowIndex !== null;
+      const targetRow = isEdit ? rows.find((r) => r._index === editingRowIndex) : null;
+
+      if (isEdit && targetRow && targetRow._rowNumber) {
+        payload._action = 'update';
+        payload._rowNumber = targetRow._rowNumber;
+      }
+
       try {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
+        saveBtn.textContent = isEdit ? 'Updating...' : 'Saving...';
         statusEl.style.color = '#0f4c81';
-        statusEl.textContent = 'Nag-save sa Google Sheet...';
+        statusEl.textContent = isEdit ? 'Nag-update sa Google Sheet...' : 'Nag-save sa Google Sheet...';
 
         await fetch(webAppUrl, {
           method: 'POST',
@@ -1304,32 +1488,41 @@
           body: JSON.stringify(payload)
         });
 
-        localPendingRows.push({ ...payload, _addedAt: Date.now() });
-        try {
-          localStorage.setItem(STORAGE_LOCAL_ROWS, JSON.stringify(localPendingRows));
-        } catch (_) {}
+        let previewIdx = editingRowIndex;
 
-        mergeLocalPendingRows();
-        renderTable();
+        if (isEdit && targetRow) {
+          Object.assign(targetRow, payload);
+          renderTable();
+          statusEl.style.color = '#15803d';
+          statusEl.textContent = 'Na-update na ang record sa Google Sheet ug sa table!';
+        } else {
+          localPendingRows.push({ ...payload, _addedAt: Date.now() });
+          try {
+            localStorage.setItem(STORAGE_LOCAL_ROWS, JSON.stringify(localPendingRows));
+          } catch (_) {}
+          mergeLocalPendingRows();
+          previewIdx = rows.length - 1;
+          renderTable();
+          statusEl.style.color = '#15803d';
+          statusEl.textContent = 'Na-save na! Makita na dayon sa table sa ubos.';
+        }
 
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = 'Na-save na! Makita na dayon sa table sa ubos.';
-
-        document.getElementById('fFirstName').value = '';
-        document.getElementById('fMiddleInitial').value = '';
-        document.getElementById('fLastName').value = '';
-        document.getElementById('fBarangay').value = '';
+        const shouldPreview = openPreviewAfterSave;
+        openPreviewAfterSave = false;
 
         setTimeout(() => {
           closeAddModal();
+          if (shouldPreview && previewIdx !== null) {
+            openEditBeforePrint(previewIdx);
+          }
           connectGoogleSheet();
-        }, 1200);
+        }, 900);
       } catch (err) {
         statusEl.style.color = '#c81e1e';
         statusEl.textContent = 'Error sa pag-save. I-check ang Web App URL ug internet connection.';
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save to Google Sheet';
+        saveBtn.textContent = isEdit ? 'Update Record' : 'Save to Google Sheet';
       }
     }
 
@@ -1365,7 +1558,6 @@
       try {
         if (statusEl) statusEl.textContent = 'Syncing...';
 
-        // 1. Real-time fetch gikan sa Apps Script Web App (0 delay)
         if (webAppUrl) {
           const res = await fetch(`${webAppUrl}?t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
@@ -1381,7 +1573,6 @@
           }
         }
 
-        // 2. Fallback sa CSV kung dili ma-access ang Web App
         if (csvUrl) {
           const res = await fetch(`${csvUrl}&t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1439,7 +1630,7 @@
       headers = splitLine(lines[0]);
       rows = lines.slice(1).map((line, idx) => {
         const vals = splitLine(line);
-        const obj = { _index: idx };
+        const obj = { _index: idx, _rowNumber: idx + 2 };
         headers.forEach((h, i) => {
           obj[h || `Column_${i + 1}`] = vals[i] || '';
         });
@@ -1557,7 +1748,10 @@
               <td>${escapeHtml(unit)}</td>
               <td>${badge}</td>
               <td>
-                <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Preview / Print</button>
+                <div class="action-btns">
+                  <button class="btn-edit" type="button" onclick="openEditApplicantModal(${r._index})">Edit / View</button>
+                  <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Preview / Print</button>
+                </div>
               </td>
             </tr>
           `;
@@ -1572,7 +1766,7 @@
       );
 
       for (const key of Object.keys(row)) {
-        if (key === '_index' || key === '_addedAt') continue;
+        if (key === '_index' || key === '_addedAt' || key === '_rowNumber' || key === '_action') continue;
         const normKey = String(key).toLowerCase().replace(/[^a-z0-9]+/g, '');
         if (normalizedTargets.includes(normKey)) {
           const val = String(row[key] ?? '').trim();
@@ -1762,7 +1956,7 @@
       if (!row) return map;
 
       Object.keys(row).forEach((key) => {
-        if (key === '_index' || key === '_addedAt') return;
+        if (key === '_index' || key === '_addedAt' || key === '_rowNumber' || key === '_action') return;
         const val = String(row[key] ?? '');
         map[key] = val;
         map[key.trim()] = val;
