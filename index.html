@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sheet Print Tracker</title>
+  <title>NEW TRACKER — Sheet to Letter Print</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.50.0/build/docxtemplater.js"></script>
   <style>
     :root {
       --blue: #0f4c81;
-      --blue-dark: #093256;
+      --blue-dark: #093052;
       --red: #c81e1e;
+      --red-dark: #991b1b;
       --bg: #f4f7fb;
       --card: #ffffff;
       --text: #1e293b;
@@ -18,7 +20,9 @@
       --border: #dbe3ee;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -28,39 +32,64 @@
     }
 
     header {
-      background: linear-gradient(90deg, var(--blue-dark), var(--blue) 75%, var(--red));
+      background: linear-gradient(90deg, var(--blue-dark), var(--blue) 68%, var(--red));
       color: #fff;
       padding: 14px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    header h1 {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: #fff;
+      color: var(--blue-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
       margin: 0;
       font-size: 18px;
       letter-spacing: 0.3px;
     }
 
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
     .status-pill {
       font-size: 12px;
+      font-weight: 600;
       background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 6px 12px;
       border-radius: 999px;
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 20px auto;
-      padding: 0 16px;
+      padding: 0 16px 32px;
       display: grid;
       gap: 16px;
     }
 
-    .top-bar {
+    .top-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.5fr 1fr;
       gap: 16px;
     }
 
@@ -69,6 +98,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .panel-title {
@@ -77,12 +107,14 @@
       color: var(--blue);
       margin-bottom: 10px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
-    .row-controls {
+    .controls {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     input[type="text"],
@@ -93,6 +125,13 @@
       border: 1px solid var(--border);
       border-radius: 7px;
       font-size: 13px;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus,
+    input[type="search"]:focus {
+      outline: 2px solid rgba(15, 76, 129, 0.25);
+      border-color: var(--blue);
     }
 
     button {
@@ -102,6 +141,11 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.94;
     }
 
     .btn-primary {
@@ -109,16 +153,20 @@
       color: #fff;
     }
 
-    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:hover {
+      background: var(--blue-dark);
+    }
 
     .btn-print {
       background: var(--red);
       color: #fff;
-      padding: 7px 12px;
+      padding: 7px 13px;
       font-size: 12px;
     }
 
-    .btn-print:hover { opacity: 0.92; }
+    .btn-print:hover {
+      background: var(--red-dark);
+    }
 
     .btn-secondary {
       background: #e2e8f0;
@@ -131,7 +179,7 @@
       color: var(--muted);
     }
 
-    .table-header {
+    .table-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -140,13 +188,18 @@
       flex-wrap: wrap;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
     }
 
-    th, td {
+    th,
+    td {
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -154,35 +207,43 @@
     }
 
     th {
-      background: #f8fafc;
+      background: #f1f5f9;
       color: var(--blue-dark);
       font-size: 12px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
-    /* Edit Before Print Modal */
+    tr:hover td {
+      background: #f8fbff;
+    }
+
+    /* Preview & Edit Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal {
       background: #fff;
       border-radius: 12px;
       width: 100%;
-      max-width: 880px;
+      max-width: 900px;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
 
     .modal-head {
@@ -198,20 +259,23 @@
       padding: 18px;
       overflow-y: auto;
       display: grid;
-      gap: 14px;
+      gap: 12px;
+      background: #eef2f6;
     }
 
     .doc-editor {
       width: 100%;
-      min-height: 420px;
-      padding: 24px 28px;
+      min-height: 520px;
+      padding: 48px 54px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 6px;
       font-family: "Times New Roman", Times, serif;
       font-size: 12pt;
-      line-height: 1.45;
+      line-height: 1.42;
       color: #000;
       background: #fff;
+      text-align: left;
+      white-space: pre-wrap;
     }
 
     .doc-editor:focus {
@@ -229,21 +293,28 @@
       background: #f8fafc;
     }
 
-    @media (max-width: 800px) {
-      .top-bar { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-editor {
+        padding: 24px 20px;
+      }
     }
 
     @media print {
       @page {
         size: letter;
-        margin: 0.8in;
+        margin: 0.8in 0.85in;
       }
 
       body * {
         visibility: hidden;
       }
 
-      #printArea, #printArea * {
+      #printArea,
+      #printArea * {
         visibility: visible;
       }
 
@@ -251,15 +322,18 @@
         position: fixed;
         inset: 0;
         width: 100%;
-        padding: 0;
-        margin: 0;
+        min-height: auto;
+        padding: 0 !important;
+        margin: 0 !important;
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         background: #fff !important;
         font-family: "Times New Roman", Times, serif;
         font-size: 12pt;
-        line-height: 1.45;
+        line-height: 1.42;
         color: #000;
+        text-align: left;
         white-space: pre-wrap;
       }
     }
@@ -267,71 +341,78 @@
 </head>
 <body>
   <header>
-    <h1>SHEET DATA PRINTER</h1>
+    <div class="brand">
+      <div class="brand-badge">NT</div>
+      <div>
+        <h1>NEW TRACKER</h1>
+        <p>Live Google Sheet Tracker • Edit Before Print</p>
+      </div>
+    </div>
     <div id="syncStatus" class="status-pill">Ready</div>
   </header>
 
-  <div class="container">
-    <div class="top-bar">
+  <main class="container">
+    <section class="top-grid">
       <div class="panel">
-        <div class="panel-title">Google Sheet CSV Link</div>
-        <div class="row-controls">
+        <div class="panel-title">Google Sheet CSV Source</div>
+        <div class="controls">
           <input
             id="csvUrlInput"
             type="text"
             value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv"
           />
-          <button class="btn-primary" onclick="loadSheetData()">Sync</button>
+          <button class="btn-primary" onclick="loadSheetData()">Sync Now</button>
         </div>
-        <div class="hint">Auto-refresh matag 15 seconds gikan sa na-publish nga Google Sheet CSV.</div>
+        <div class="hint">Auto-sync matag 15 seconds gikan sa na-publish nga Google Sheet CSV.</div>
       </div>
 
       <div class="panel">
-        <div class="panel-title">Word (.docx) Template (Optional)</div>
-        <div class="row-controls">
+        <div class="panel-title">Word (.docx) Template Cache</div>
+        <div class="controls">
           <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
           <button class="btn-secondary" onclick="clearDocxTemplate()">Clear</button>
         </div>
-        <div id="docxStatus" class="hint">Walay gi-upload nga .docx template (mogamit sa editable letter editor).</div>
+        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa editable letter layout).</div>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <div class="table-header">
-        <div class="panel-title" style="margin:0;">Records List (<span id="rowCount">0</span>)</div>
-        <input id="searchInput" type="search" placeholder="Pangitaa ang pangalan o detalye..." oninput="renderTable()" />
+    <section class="panel">
+      <div class="table-top">
+        <div class="panel-title" style="margin: 0;">Tracker Records (<span id="rowCount">0</span>)</div>
+        <input id="searchInput" type="search" placeholder="Pangitaa ang pangalan, posisyon, o lugar..." oninput="renderTable()" />
       </div>
 
-      <table>
-        <thead>
-          <tr id="tableHead">
-            <th>Data</th>
-            <th style="width:110px;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr><td colspan="2">Nag-load sa data gikan sa Google Sheet...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="tableHead">
+              <th>Data</th>
+              <th style="width: 110px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="2">Nag-load sa data gikan sa Google Sheet...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
-  <!-- Edit Before Print Modal -->
   <div id="previewModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <strong>Edit Before Print</strong>
+        <strong>Preview &amp; Edit Before Print</strong>
         <button class="btn-secondary" onclick="closeModal()">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin:0;">
-          Pwede nimo i-edit direkta ang teksto sa ubos sa dili pa mo-print o mo-download og .docx.
+        <div class="hint" style="margin: 0;">
+          I-check ug i-edit ang teksto sa sulod sa letter sa dili pa mo-click sa <strong>Print Now</strong> o <strong>Download .docx</strong>.
         </div>
         <div id="printArea" class="doc-editor" contenteditable="true"></div>
       </div>
       <div class="modal-foot">
         <button class="btn-secondary" onclick="downloadEditedDocx()">Download .docx</button>
-        <div class="row-controls">
+        <div class="controls">
           <button class="btn-secondary" onclick="closeModal()">Cancel</button>
           <button class="btn-print" onclick="window.print()">Print Now</button>
         </div>
@@ -343,8 +424,8 @@
     let headers = [];
     let rows = [];
     let selectedRow = null;
-    let cachedDocxBase64 = localStorage.getItem('sheetPrinterDocxBase64') || '';
-    let cachedDocxName = localStorage.getItem('sheetPrinterDocxName') || '';
+    let cachedDocxBase64 = localStorage.getItem('newTrackerDocxBase64') || '';
+    let cachedDocxName = localStorage.getItem('newTrackerDocxName') || '';
 
     updateDocxStatus();
     loadSheetData();
@@ -353,22 +434,22 @@
     function updateDocxStatus() {
       const el = document.getElementById('docxStatus');
       if (cachedDocxBase64) {
-        el.textContent = `Naka-save ang template: ${cachedDocxName || 'template.docx'}`;
+        el.textContent = `Naka-save sa browser: ${cachedDocxName || 'template.docx'}`;
       } else {
-        el.textContent = 'Walay gi-upload nga .docx template (mogamit sa editable letter editor).';
+        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa editable letter layout).';
       }
     }
 
     function handleDocxUpload(e) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result || '');
         cachedDocxBase64 = result.split(',')[1] || '';
         cachedDocxName = file.name;
-        localStorage.setItem('sheetPrinterDocxBase64', cachedDocxBase64);
-        localStorage.setItem('sheetPrinterDocxName', cachedDocxName);
+        localStorage.setItem('newTrackerDocxBase64', cachedDocxBase64);
+        localStorage.setItem('newTrackerDocxName', cachedDocxName);
         updateDocxStatus();
       };
       reader.readAsDataURL(file);
@@ -377,8 +458,8 @@
     function clearDocxTemplate() {
       cachedDocxBase64 = '';
       cachedDocxName = '';
-      localStorage.removeItem('sheetPrinterDocxBase64');
-      localStorage.removeItem('sheetPrinterDocxName');
+      localStorage.removeItem('newTrackerDocxBase64');
+      localStorage.removeItem('newTrackerDocxName');
       document.getElementById('docxInput').value = '';
       updateDocxStatus();
     }
@@ -391,15 +472,15 @@
       try {
         statusEl.textContent = 'Syncing...';
         const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Failed to fetch CSV');
+        if (!res.ok) throw new Error('HTTP error ' + res.status);
         const csvText = await res.text();
         parseCsv(csvText);
         renderTable();
-        statusEl.textContent = `Synced (${rows.length} rows)`;
+        statusEl.textContent = `Live • ${rows.length} rows`;
       } catch (err) {
         statusEl.textContent = 'Sync error';
         document.getElementById('tableBody').innerHTML =
-          `<tr><td colspan="${Math.max(headers.length + 1, 2)}">Dili ma-load ang CSV. Siguradoha nga naka-Publish to Web ang Google Sheet.</td></tr>`;
+          `<tr><td colspan="${Math.max(headers.length + 1, 2)}">Dili ma-load ang CSV link. I-check ang Publish to Web setting sa Google Sheet.</td></tr>`;
       }
     }
 
@@ -488,17 +569,78 @@
       }).join('');
     }
 
+    function buildLetterText(row) {
+      const getVal = (...keys) => {
+        for (const k of keys) {
+          if (row[k] !== undefined && String(row[k]).trim() !== '') {
+            return String(row[k]).trim();
+          }
+        }
+        return '';
+      };
+
+      const letterDate = getVal('JOB OFFER DATE', 'DATE');
+      const salutation = getVal('PROPER_MS./MR.:', 'MR./MS.');
+      const fullName = getVal('FULL NAME') || [
+        getVal('FIRST NAME'),
+        getVal('MIDDLE INITIAL'),
+        getVal('LAST NAME')
+      ].filter(Boolean).join(' ');
+      const properLast = getVal('PROPER_LAST NAME') || getVal('LAST NAME');
+      const city = getVal('CITY/MUNICIPALITY');
+      const province = getVal('PROVINCE');
+      const position = getVal('POSITION', 'OFFERED POSITION');
+      const unit = getVal('DIVISION/SECTION/PROGRAM');
+      const supervisor = getVal('REGIONAL PROGRAM COORDINATOR/SECTION HEAD');
+      const gross = getVal('MONTHLY GROSS');
+      const duration = getVal('CONTRACT DURATION');
+      const reportDate = getVal('DATE OF NOTICE (EMAIL)');
+      const assumptionDate = getVal('ASSUMPTION DATE (TENTATIVE DATE)');
+      const coordinator = getVal('ONBOARDING COORDINATOR');
+      const mobile = getVal('MOBILE NUMBER');
+
+      const addressBlock = [city, province].filter(Boolean).join(',\n');
+      const addressee = [fullName, addressBlock].filter(Boolean).join('\n');
+      const dearLine = `Dear ${salutation ? salutation + ' ' : ''}${properLast}:`;
+
+      return [
+        letterDate,
+        '',
+        addressee,
+        '',
+        dearLine,
+        '',
+        'Congratulations!',
+        '',
+        'We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.',
+        '',
+        `The position we are offering of which you applied for is ${position} which is based within Field Office Caraga. Hence, the terms of reference of the position are as follows;`,
+        '',
+        `1. This position is assigned or shall report to the ${unit} under the supervision of the Regional Program Coordinator, ${supervisor}.`,
+        '',
+        `2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete forty (40) hours per week. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)`,
+        '',
+        `3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.`,
+        '',
+        `4. The monthly gross compensation is Php ${gross} and having NO extra or other benefits as inherent for a Contract of Service employment basis.`,
+        '',
+        `5. The contract duration is until ${duration} and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.`,
+        '',
+        `Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:`,
+        '',
+        `1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on ${reportDate} or earlier (at least five (5) working days upon receipt of this job offer via email) for the following activities:`,
+        `   1. Submission of the Set A of the attached pre-employment requirements (Annex A);`,
+        `   2. Signing of contract and job offer;`,
+        '',
+        `Tentative assumption date is on ${assumptionDate}. For onboarding concerns, please coordinate with ${coordinator} (${mobile}).`
+      ].join('\n');
+    }
+
     function openEditBeforePrint(index) {
       const row = rows.find(r => r._index === index);
       if (!row) return;
       selectedRow = row;
-
-      const entries = headers
-        .filter(Boolean)
-        .map(h => `${h}: ${row[h] || ''}`)
-        .join('\n');
-
-      document.getElementById('printArea').innerText = entries;
+      document.getElementById('printArea').innerText = buildLetterText(row);
       document.getElementById('previewModal').classList.add('open');
     }
 
@@ -510,7 +652,6 @@
       const editedText = document.getElementById('printArea').innerText || '';
       const lines = editedText.split(/\r?\n/);
 
-      // Simple standalone valid .docx XML generator if no custom .docx template tags are used
       const xmlParas = lines
         .map(line => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`)
         .join('');
@@ -526,32 +667,36 @@
   </w:body>
 </w:document>`;
 
-      if (window.PizZip) {
-        const zip = new PizZip();
-        zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      const zipLib = window.PizZip || window.JSZip;
+      if (!zipLib) return;
+
+      const zip = new zipLib();
+      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 </Types>`);
-        zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
 </Relationships>`);
-        zip.file('word/document.xml', docXml);
+      zip.file('word/document.xml', docXml);
 
-        const blob = zip.generate({
-          type: 'blob',
-          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-        });
+      const blob = zip.generate({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
 
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'edited-record.docx';
-        a.click();
-        URL.revokeObjectURL(url);
-      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const namePart = selectedRow && selectedRow['FULL NAME']
+        ? String(selectedRow['FULL NAME']).trim().replace(/\s+/g, '_')
+        : 'letter';
+      a.href = url;
+      a.download = `${namePart}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function escapeHtml(str) {
