@@ -257,7 +257,7 @@
       background: #fff;
       border-radius: 12px;
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
@@ -284,21 +284,44 @@
 
     .doc-editor {
       width: 100%;
-      min-height: 520px;
-      padding: 48px 54px;
+      min-height: 560px;
+      padding: 54px 64px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-family: "Times New Roman", Times, serif;
-      font-size: 12pt;
-      line-height: 1.42;
+      font-size: 11.5pt;
+      line-height: 1.38;
       color: #000;
       background: #fff;
       text-align: left;
-      white-space: pre-wrap;
     }
 
     .doc-editor:focus {
       outline: 2px solid var(--blue);
+    }
+
+    .doc-editor p {
+      margin: 0 0 10px 0;
+    }
+
+    .doc-editor .addr-block {
+      margin-bottom: 12px;
+    }
+
+    .doc-editor .salutation {
+      margin-bottom: 12px;
+    }
+
+    .doc-editor .num-item {
+      padding-left: 22px;
+      text-indent: -22px;
+      margin-bottom: 8px;
+    }
+
+    .doc-editor .sub-item {
+      padding-left: 40px;
+      text-indent: -18px;
+      margin-bottom: 6px;
     }
 
     .modal-foot {
@@ -325,7 +348,7 @@
     @media print {
       @page {
         size: letter;
-        margin: 0.8in 0.85in;
+        margin: 0.75in 0.85in;
       }
 
       body * {
@@ -349,11 +372,26 @@
         box-shadow: none !important;
         background: #fff !important;
         font-family: "Times New Roman", Times, serif;
-        font-size: 12pt;
-        line-height: 1.42;
+        font-size: 11.5pt;
+        line-height: 1.38;
         color: #000;
         text-align: left;
-        white-space: pre-wrap;
+      }
+
+      #printArea p {
+        margin: 0 0 10px 0;
+      }
+
+      #printArea .num-item {
+        padding-left: 22px;
+        text-indent: -22px;
+        margin-bottom: 8px;
+      }
+
+      #printArea .sub-item {
+        padding-left: 40px;
+        text-indent: -18px;
+        margin-bottom: 6px;
       }
     }
   </style>
@@ -391,7 +429,7 @@
           <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
           <button class="btn-secondary" type="button" onclick="clearDocxTemplate()">Clear</button>
         </div>
-        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa editable letter editor).</div>
+        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa formatted letter editor).</div>
         <div class="doc-link-bar" style="margin-top: 8px;">
           <a
             href="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
@@ -434,7 +472,7 @@
       </div>
       <div class="modal-body">
         <div class="hint" style="margin: 0;">
-          Pwede nimo i-edit direkta ang teksto sa ubos sa dili pa mo-click sa <strong>Print Now</strong> o <strong>Download .docx</strong>.
+          Pwede nimo i-edit direkta ang teksto sa sulod sa letter sa dili pa mo-click sa <strong>Print Now</strong> o <strong>Download .docx</strong>.
         </div>
         <div id="printArea" class="doc-editor" contenteditable="true"></div>
       </div>
@@ -474,7 +512,7 @@
       if (cachedDocxBase64) {
         el.textContent = `Naka-save sa browser: ${cachedDocxName || 'template.docx'}`;
       } else {
-        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa editable letter editor).';
+        el.textContent = 'Walay naka-cache nga .docx file (mogamit sa formatted letter editor).';
       }
     }
 
@@ -624,7 +662,7 @@
         .join('');
     }
 
-    function buildLetterText(row) {
+    function buildFormattedLetterHtml(row) {
       const getVal = (...keys) => {
         for (const k of keys) {
           if (row[k] !== undefined && String(row[k]).trim() !== '') {
@@ -654,40 +692,35 @@
       const coordinator = getVal('ONBOARDING COORDINATOR');
       const mobile = getVal('MOBILE NUMBER');
 
-      const addressBlock = [city, province].filter(Boolean).join(',\n');
-      const addressee = [fullName, addressBlock].filter(Boolean).join('\n');
-      const dearLine = `Dear ${salutation ? salutation + ' ' : ''}${properLast}:`;
+      const cityLine = city ? `${escapeHtml(city)},` : '';
+      const provLine = province ? escapeHtml(province) : '';
+      const addrHtml = [
+        fullName ? `<strong>${escapeHtml(fullName)}</strong>` : '',
+        cityLine,
+        provLine
+      ]
+        .filter(Boolean)
+        .join('<br>');
+
+      const dearText = `Dear <strong><em>${escapeHtml(salutation ? salutation + ' ' : '')}${escapeHtml(properLast)}:</em></strong>`;
 
       return [
-        letterDate,
-        '',
-        addressee,
-        '',
-        dearLine,
-        '',
-        'Congratulations!',
-        '',
-        'We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.',
-        '',
-        `The position we are offering of which you applied for is ${position} which is based within Field Office Caraga. Hence, the terms of reference of the position are as follows;`,
-        '',
-        `1. This position is assigned or shall report to the ${unit} under the supervision of the Regional Program Coordinator, ${supervisor}.`,
-        '',
-        `2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete forty (40) hours per week. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)`,
-        '',
-        `3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.`,
-        '',
-        `4. The monthly gross compensation is Php ${gross} and having NO extra or other benefits as inherent for a Contract of Service employment basis.`,
-        '',
-        `5. The contract duration is until ${duration} and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.`,
-        '',
-        `Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:`,
-        '',
-        `1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on ${reportDate} or earlier (at least five (5) working days upon receipt of this job offer via email) for the following activities:`,
-        `   1. Submission of the Set A of the attached pre-employment requirements (Annex A);`,
-        `   2. Signing of contract and job offer;`,
-        '',
-        `Tentative assumption date is on ${assumptionDate}. For onboarding concerns, please coordinate with ${coordinator} (${mobile}).`
+        `<p>${escapeHtml(letterDate)}</p>`,
+        `<p class="addr-block">${addrHtml}</p>`,
+        `<p class="salutation">${dearText}</p>`,
+        `<p>Congratulations!</p>`,
+        `<p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>`,
+        `<p>The position we are offering of which you applied for is <strong>${escapeHtml(position)}</strong> which is based within <strong>Field Office Caraga</strong>. Hence, the terms of reference of the position are as follows;</p>`,
+        `<p class="num-item">1. This position is assigned or shall report to the <strong>${escapeHtml(unit)}</strong> under the supervision of the Regional Program Coordinator, <strong>${escapeHtml(supervisor)}</strong>.</p>`,
+        `<p class="num-item">2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete <strong>forty (40) hours per week</strong>. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)</p>`,
+        `<p class="num-item">3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.</p>`,
+        `<p class="num-item">4. The monthly gross compensation is <strong>Php ${escapeHtml(gross)}</strong> and having NO extra or other benefits as inherent for a Contract of Service employment basis.</p>`,
+        `<p class="num-item">5. The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>`,
+        `<p>Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>`,
+        `<p class="num-item">1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>`,
+        `<p class="sub-item">1. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
+        `<p class="sub-item">2. Signing of contract and job offer;</p>`,
+        `<p>Tentative assumption date is on <strong>${escapeHtml(assumptionDate)}</strong>. For onboarding concerns, please coordinate with <strong>${escapeHtml(coordinator)}</strong> (${escapeHtml(mobile)}).</p>`
       ].join('\n');
     }
 
@@ -696,7 +729,7 @@
       if (!row) return;
       selectedRow = row;
       const area = document.getElementById('printArea');
-      if (area) area.innerText = buildLetterText(row);
+      if (area) area.innerHTML = buildFormattedLetterHtml(row);
       const modal = document.getElementById('previewModal');
       if (modal) modal.classList.add('open');
     }
@@ -706,12 +739,27 @@
       if (modal) modal.classList.remove('open');
     }
 
-    function generateFallbackDocxBlob(text) {
+    function extractPlainLinesFromEditor() {
+      const area = document.getElementById('printArea');
+      if (!area) return [];
+      const blocks = area.querySelectorAll('p, div');
+      if (!blocks.length) {
+        return String(area.innerText || '').split(/\r?\n/);
+      }
+      const lines = [];
+      blocks.forEach((el) => {
+        if (el === area) return;
+        const txt = String(el.innerText || '').replace(/\u00a0/g, ' ');
+        lines.push(txt);
+      });
+      return lines;
+    }
+
+    function generateFallbackDocxBlob(lines) {
       const ZipCtor = getZipLibrary();
       if (!ZipCtor) return null;
 
-      const lines = String(text || '').split(/\r?\n/);
-      const xmlParas = lines
+      const xmlParas = (lines || [])
         .map((line) => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`)
         .join('');
 
@@ -721,7 +769,7 @@
     ${xmlParas}
     <w:sectPr>
       <w:pgSz w:w="12240" w:h="15840"/>
-      <w:pgMar w:top="1152" w:right="1152" w:bottom="1152" w:left="1152"/>
+      <w:pgMar w:top="1080" w:right="1224" w:bottom="1080" w:left="1224"/>
     </w:sectPr>
   </w:body>
 </w:document>`;
@@ -752,9 +800,8 @@
     }
 
     function downloadEditedDocx() {
-      const area = document.getElementById('printArea');
-      const editedText = area ? area.innerText : '';
-      const blob = generateFallbackDocxBlob(editedText);
+      const lines = extractPlainLinesFromEditor();
+      const blob = generateFallbackDocxBlob(lines);
       if (!blob) return;
 
       const url = URL.createObjectURL(blob);
