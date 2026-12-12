@@ -165,6 +165,11 @@
       background: var(--red-dark);
     }
 
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
     .hint {
       margin-top: 8px;
       font-size: 12px;
@@ -225,9 +230,192 @@
       background: #f8fbff;
     }
 
+    /* Preview & Edit Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+      background: #eef2f6;
+    }
+
+    .doc-editor {
+      width: 100%;
+      min-height: 560px;
+      padding: 48px 58px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.25;
+      color: #000;
+      background: #fff;
+      text-align: justify;
+    }
+
+    .doc-editor:focus {
+      outline: 2px solid var(--blue);
+    }
+
+    .doc-editor p {
+      margin: 0 0 8pt 0;
+      text-align: justify;
+    }
+
+    .doc-editor .left-block {
+      text-align: left;
+      margin-bottom: 10pt;
+    }
+
+    .doc-editor .num-item {
+      padding-left: 0.63cm;
+      text-indent: -0.63cm;
+      margin-left: -0.16cm;
+      margin-bottom: 6pt;
+      text-align: justify;
+    }
+
+    .doc-editor .sub-item {
+      padding-left: 1.26cm;
+      text-indent: -0.5cm;
+      margin-left: -0.16cm;
+      margin-bottom: 4pt;
+      text-align: justify;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+    }
+
     @media (max-width: 820px) {
       .top-grid {
         grid-template-columns: 1fr;
+      }
+
+      .doc-editor {
+        padding: 24px 20px;
+      }
+    }
+
+    body.printing-letter > header,
+    body.printing-letter > main {
+      display: none !important;
+    }
+
+    body.printing-letter .modal-backdrop {
+      position: static !important;
+      display: block !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    body.printing-letter .modal {
+      max-width: none !important;
+      max-height: none !important;
+      overflow: visible !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    body.printing-letter .modal-head,
+    body.printing-letter .modal-body > .hint,
+    body.printing-letter .modal-foot {
+      display: none !important;
+    }
+
+    body.printing-letter .modal-body {
+      padding: 0 !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+
+    body.printing-letter #printArea {
+      width: 100% !important;
+      min-height: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+      font-size: 11pt !important;
+      line-height: 1.25 !important;
+      color: #000 !important;
+      text-align: justify !important;
+    }
+
+    body.printing-letter #printArea p {
+      margin: 0 0 8pt 0 !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    body.printing-letter #printArea .left-block {
+      text-align: left !important;
+      margin-bottom: 10pt !important;
+    }
+
+    body.printing-letter #printArea .num-item {
+      padding-left: 0.63cm !important;
+      text-indent: -0.63cm !important;
+      margin-left: -0.16cm !important;
+      margin-bottom: 6pt !important;
+    }
+
+    body.printing-letter #printArea .sub-item {
+      padding-left: 1.26cm !important;
+      text-indent: -0.5cm !important;
+      margin-left: -0.16cm !important;
+      margin-bottom: 4pt !important;
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.75in 0.85in;
       }
     }
   </style>
@@ -238,7 +426,7 @@
       <div class="brand-badge">NT</div>
       <div>
         <h1>NEW TRACKER</h1>
-        <p>Real-Time Google Sheet Tracker • Direct New-Tab Format Link</p>
+        <p>Real-Time Google Sheet Tracker • Preview &amp; Edit Per Record Before Print</p>
       </div>
     </div>
     <div id="syncStatus" class="status-pill">Ready</div>
@@ -260,7 +448,7 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title">Published Google Doc Format Link</div>
+        <div class="panel-title">Reference Format Link</div>
         <div class="controls">
           <input
             id="docPubUrlInput"
@@ -276,7 +464,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open Published Google Doc in New Tab →
+            Open Reference Google Doc →
           </a>
         </div>
       </div>
@@ -304,25 +492,53 @@
     </section>
   </main>
 
+  <div id="previewModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">Preview &amp; Edit Before Print</strong>
+        <button class="btn-secondary" type="button" onclick="closeModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint" style="margin: 0;">
+          Ang data sa gipili nimong row ang na-load sa ubos. Pwede nimo i-edit direkta ang sulod sa dili pa mo-click sa <strong>Print Now</strong>.
+        </div>
+        <div id="printArea" class="doc-editor" contenteditable="true"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" type="button" onclick="resetSelectedRowPreview()">Reset Row Data</button>
+        <button class="btn-secondary" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn-print" type="button" onclick="printLetterNow()">Print Now</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_DOC_URL =
       'https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub';
 
     let headers = [];
     let rows = [];
+    let selectedRow = null;
 
     connectGoogleSheet();
     setInterval(connectGoogleSheet, 15000);
 
-    function getDocUrl() {
-      const input = document.getElementById('docPubUrlInput');
-      const raw = input ? input.value.trim() : '';
-      return raw || DEFAULT_DOC_URL;
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('printing-letter');
+    });
+
+    function printLetterNow() {
+      document.body.classList.add('printing-letter');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-letter');
+      }, 1000);
     }
 
     function applyDocUrl() {
-      const url = getDocUrl();
+      const input = document.getElementById('docPubUrlInput');
       const linkEl = document.getElementById('directDocLink');
+      const url = (input && input.value.trim()) || DEFAULT_DOC_URL;
       if (linkEl) linkEl.href = url;
     }
 
@@ -434,7 +650,7 @@
             <tr>
               ${cells}
               <td>
-                <button class="btn-print" type="button" onclick="openDocInNewTab()">Print</button>
+                <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Print</button>
               </td>
             </tr>
           `;
@@ -442,9 +658,121 @@
         .join('');
     }
 
-    function openDocInNewTab() {
-      const url = getDocUrl();
-      window.open(url, '_blank', 'noopener');
+    function getField(row, targetKeys) {
+      if (!row) return '';
+      const normalizedTargets = targetKeys.map((k) =>
+        String(k).toLowerCase().replace(/[^a-z0-9]+/g, '')
+      );
+
+      for (const key of Object.keys(row)) {
+        if (key === '_index') continue;
+        const normKey = String(key).toLowerCase().replace(/[^a-z0-9]+/g, '');
+        if (normalizedTargets.includes(normKey)) {
+          const val = String(row[key] ?? '').trim();
+          if (val !== '') return val;
+        }
+      }
+      return '';
+    }
+
+    function buildFormattedLetterHtml(row) {
+      const letterDate = getField(row, ['JOB OFFER DATE', 'DATE', 'OFFER DATE']);
+      const salutation = getField(row, ['PROPER_MS./MR.:', 'PROPER MS/MR', 'MR./MS.', 'SALUTATION']);
+      const fullName =
+        getField(row, ['FULL NAME', 'NAME']) ||
+        [
+          getField(row, ['FIRST NAME']),
+          getField(row, ['MIDDLE INITIAL', 'MI']),
+          getField(row, ['LAST NAME'])
+        ]
+          .filter(Boolean)
+          .join(' ');
+      const properLast = getField(row, ['PROPER_LAST NAME', 'PROPER LAST NAME', 'LAST NAME']);
+      const city = getField(row, ['CITY/MUNICIPALITY', 'CITY', 'MUNICIPALITY']);
+      const province = getField(row, ['PROVINCE']);
+      const position = getField(row, ['POSITION', 'OFFERED POSITION']);
+      const unit = getField(row, ['DIVISION/SECTION/PROGRAM', 'DIVISION', 'SECTION', 'PROGRAM']);
+      const supervisor = getField(row, [
+        'REGIONAL PROGRAM COORDINATOR/SECTION HEAD',
+        'SUPERVISOR',
+        'SECTION HEAD'
+      ]);
+      const gross = getField(row, ['MONTHLY GROSS', 'GROSS', 'SALARY', 'COMPENSATION']);
+      const duration = getField(row, ['CONTRACT DURATION', 'DURATION']);
+      const reportDate = getField(row, ['DATE OF NOTICE (EMAIL)', 'REPORT DATE', 'DATE OF NOTICE']);
+      const assumptionDate = getField(row, [
+        'ASSUMPTION DATE (TENTATIVE DATE)',
+        'ASSUMPTION DATE'
+      ]);
+      const coordinator = getField(row, ['ONBOARDING COORDINATOR', 'COORDINATOR']);
+      const mobile = getField(row, ['MOBILE NUMBER', 'CONTACT NUMBER', 'MOBILE']);
+
+      const addrHtml = [
+        fullName ? `<strong>${escapeHtml(fullName)}</strong>` : '',
+        city ? `${escapeHtml(city)},` : '',
+        province ? escapeHtml(province) : ''
+      ]
+        .filter(Boolean)
+        .join('<br>');
+
+      const dearTarget = [salutation, properLast].filter(Boolean).join(' ');
+      const dearText = `Dear <strong><em>${escapeHtml(dearTarget)}:</em></strong>`;
+
+      return [
+        `<p class="left-block">${escapeHtml(letterDate)}</p>`,
+        `<p class="left-block">${addrHtml}</p>`,
+        `<p class="left-block">${dearText}</p>`,
+        `<p>Congratulations!</p>`,
+        `<p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>`,
+        `<p>The position we are offering of which you applied for is <strong>${escapeHtml(position)}</strong> which is based within <strong>Field Office Caraga</strong>. Hence, the terms of reference of the position are as follows;</p>`,
+        `<p class="num-item">1. This position is assigned or shall report to the <strong>${escapeHtml(unit)}</strong> under the supervision of the Regional Program Coordinator, <strong>${escapeHtml(supervisor)}</strong>.</p>`,
+        `<p class="num-item">2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete <strong>forty (40) hours per week</strong>. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)</p>`,
+        `<p class="num-item">3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.</p>`,
+        `<p class="num-item">4. The monthly gross compensation is <strong>Php ${escapeHtml(gross)}</strong> and having NO extra or other benefits as inherent for a Contract of Service employment basis.</p>`,
+        `<p class="num-item">5. The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>`,
+        `<p>Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>`,
+        `<p class="num-item">1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>`,
+        `<p class="sub-item">1. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
+        `<p class="sub-item">2. Signing of contract and job offer;</p>`,
+        `<p>Tentative assumption date is on <strong>${escapeHtml(assumptionDate)}</strong>. For onboarding concerns, please coordinate with <strong>${escapeHtml(coordinator)}</strong> (${escapeHtml(mobile)}).</p>`
+      ].join('\n');
+    }
+
+    function openEditBeforePrint(index) {
+      const row = rows.find((r) => r._index === index);
+      if (!row) return;
+      selectedRow = row;
+
+      const nameLabel = getField(row, ['FULL NAME', 'NAME']) || `Row ${index + 1}`;
+      const titleEl = document.getElementById('modalTitle');
+      if (titleEl) {
+        titleEl.textContent = `Preview & Edit Before Print — ${nameLabel}`;
+      }
+
+      const area = document.getElementById('printArea');
+      if (area) {
+        area.innerHTML = buildFormattedLetterHtml(row);
+      }
+
+      const modal = document.getElementById('previewModal');
+      if (modal) {
+        modal.classList.add('open');
+      }
+    }
+
+    function resetSelectedRowPreview() {
+      if (!selectedRow) return;
+      const area = document.getElementById('printArea');
+      if (area) {
+        area.innerHTML = buildFormattedLetterHtml(selectedRow);
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('previewModal');
+      if (modal) {
+        modal.classList.remove('open');
+      }
     }
 
     function escapeHtml(str) {
