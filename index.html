@@ -274,14 +274,14 @@
     .modal-body {
       padding: 18px;
       overflow-y: auto;
-      display: grid;
-      gap: 12px;
+      display: block;
       background: #eef2f6;
     }
 
     .doc-editor {
       width: 100%;
-      min-height: 560px;
+      height: auto;
+      min-height: 680px;
       padding: 48px 58px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -291,6 +291,7 @@
       color: #000;
       background: #fff;
       text-align: justify;
+      overflow: visible;
     }
 
     .doc-editor:focus {
@@ -378,6 +379,7 @@
 
     body.printing-letter #printArea {
       width: 100% !important;
+      height: auto !important;
       min-height: auto !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -388,6 +390,7 @@
       line-height: 1.25 !important;
       color: #000 !important;
       text-align: justify !important;
+      overflow: visible !important;
     }
 
     body.printing-letter #printArea p {
@@ -498,7 +501,7 @@
         <button class="btn-secondary" type="button" onclick="closeModal()">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin: 0;">
+        <div class="hint" style="margin: 0 0 10px 0;">
           Ang data sa gipili nimong row ang na-load sa ubos. Pwede nimo i-edit direkta ang sulod sa dili pa mo-click sa <strong>Download .docx</strong> o <strong>Print Now</strong>.
         </div>
         <div id="printArea" class="doc-editor" contenteditable="true"></div>
@@ -796,6 +799,11 @@
       const area = document.getElementById('printArea');
       if (area) {
         area.innerHTML = buildFormattedLetterHtml(row);
+      }
+
+      const modalBody = document.querySelector('.modal-body');
+      if (modalBody) {
+        modalBody.scrollTop = 0;
       }
 
       const modal = document.getElementById('previewModal');
