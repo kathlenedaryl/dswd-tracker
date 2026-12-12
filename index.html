@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEW TRACKER — Sheet to Letter Print</title>
-  <link rel="preload" as="image" href="dswd-logo.png" />
-  <link rel="preload" as="image" href="bagong.png" />
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.50.0/build/docxtemplater.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/docxtemplater@3.50.0/build/docxtemplater.js"></script>
   <style>
     :root {
       --blue: #0f4c81;
@@ -405,10 +403,6 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
     }
 
     .form-group label {
@@ -1017,6 +1011,9 @@
     const STORAGE_DOCX_NAME = 'newTrackerDocxName';
     const STORAGE_PRINTED = 'newTrackerPrintedRows';
     const STORAGE_PROGRAMS = 'newTrackerCustomPrograms';
+    const STORAGE_LOCAL_ROWS = 'newTrackerLocalPendingRows';
+    const STORAGE_LOGO_DSWD = 'newTrackerCachedDswdLogoV1';
+    const STORAGE_LOGO_BAGONG = 'newTrackerCachedBagongLogoV1';
 
     // Caraga Provinces & Municipalities/Cities
     const LOCATION_DATA = {
@@ -1048,13 +1045,11 @@
       'Other / Outside Caraga': ['__CUSTOM__']
     };
 
-    // Sample Barangays for quick selection (user can always type any barangay)
     const SAMPLE_BARANGAYS = {
       'Buenavista': ['Abilan', 'Agong-ong', 'Alubijid', 'Guinabsan', 'Macalang', 'Malapong', 'Malpoc', 'Manapa', 'Matabao', 'Poblacion 1', 'Poblacion 2', 'Poblacion 3', 'Poblacion 4', 'Poblacion 5', 'Poblacion 6', 'Poblacion 7', 'Poblacion 8', 'Poblacion 9', 'Poblacion 10', 'Rizal', 'Sacol', 'Sangay', 'Talo-ao'],
       'Butuan City': ['Agusan Pequeño', 'Ambago', 'Ampayon', 'Baan KM 3', 'Bancasi', 'Banza', 'Buhangin', 'Doongan', 'Golden Ribbon', 'Holy Redeemer', 'Libertad', 'Lumbocan', 'Obrero', 'Pangabugan', 'San Vicente', 'Tiniwisan', 'Villa Kananga']
     };
 
-    // Default Programs / Sections & Supervisors (user can add more anytime)
     const DEFAULT_PROGRAMS = [
       { area: 'FO Caraga', program: 'Human Resource Planning and Performance Management Section', supervisor: 'Ms. Genelyn P. Marturillas, AO V' },
       { area: 'FO Caraga', program: 'Sustainable Livelihood Program', supervisor: 'Mr. Reynard Roi E. Cabusao, PDO III' },
@@ -1072,12 +1067,37 @@
     let cachedDocxName = localStorage.getItem(STORAGE_DOCX_NAME) || '';
     let printedRows = JSON.parse(localStorage.getItem(STORAGE_PRINTED) || '{}');
     let customPrograms = JSON.parse(localStorage.getItem(STORAGE_PROGRAMS) || '[]');
+    let localPendingRows = JSON.parse(localStorage.getItem(STORAGE_LOCAL_ROWS) || '[]');
 
-    // Preload logos into memory immediately
-    ['dswd-logo.png', 'bagong.png'].forEach((src) => {
+    // Fast Logo Caching (auto-compresses large PNGs once in background for instant 0ms preview/print)
+    let dswdLogoSrc = localStorage.getItem(STORAGE_LOGO_DSWD) || 'dswd-logo.png';
+    let bagongLogoSrc = localStorage.getItem(STORAGE_LOGO_BAGONG) || 'bagong.png';
+
+    function cacheCompressedLogo(url, storageKey, maxWidth, onReady) {
+      if (localStorage.getItem(storageKey)) return;
       const img = new Image();
-      img.src = src;
-    });
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxWidth / (img.naturalWidth || maxWidth));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round((img.naturalWidth || maxWidth) * scale);
+          canvas.height = Math.round((img.naturalHeight || maxWidth) * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/png');
+          localStorage.setItem(storageKey, dataUrl);
+          if (onReady) onReady(dataUrl);
+        } catch (_) {}
+      };
+      img.src = url;
+    }
+
+    // Run logo compression in background after page renders
+    setTimeout(() => {
+      cacheCompressedLogo('dswd-logo.png', STORAGE_LOGO_DSWD, 380, (d) => { dswdLogoSrc = d; });
+      cacheCompressedLogo('bagong.png', STORAGE_LOGO_BAGONG, 240, (d) => { bagongLogoSrc = d; });
+    }, 300);
 
     initLocationDropdowns();
     initProgramDropdown();
@@ -1278,7 +1298,6 @@
         statusEl.style.color = '#0f4c81';
         statusEl.textContent = 'Nag-save sa Google Sheet...';
 
-        // Use text/plain to avoid CORS preflight with Google Apps Script
         await fetch(webAppUrl, {
           method: 'POST',
           mode: 'no-cors',
@@ -1286,8 +1305,17 @@
           body: JSON.stringify(payload)
         });
 
+        // Add immediately to local pending cache & UI so it appears right away
+        localPendingRows.push({ ...payload, _addedAt: Date.now() });
+        try {
+          localStorage.setItem(STORAGE_LOCAL_ROWS, JSON.stringify(localPendingRows));
+        } catch (_) {}
+
+        mergeLocalPendingRows();
+        renderTable();
+
         statusEl.style.color = '#15803d';
-        statusEl.textContent = 'Na-save na sa Google Sheet! Nag-refresh sa table...';
+        statusEl.textContent = 'Na-save na! Makita na dayon sa table sa ubos.';
 
         document.getElementById('fFirstName').value = '';
         document.getElementById('fMiddleInitial').value = '';
@@ -1295,9 +1323,8 @@
         document.getElementById('fBarangay').value = '';
 
         setTimeout(() => {
-          connectGoogleSheet();
           closeAddModal();
-        }, 1800);
+        }, 900);
       } catch (err) {
         statusEl.style.color = '#c81e1e';
         statusEl.textContent = 'Error sa pag-save. I-check ang Web App URL ug internet connection.';
@@ -1305,6 +1332,28 @@
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save to Google Sheet';
       }
+    }
+
+    function mergeLocalPendingRows() {
+      const sheetNames = new Set(
+        rows.map((r) => getField(r, ['FULL NAME', 'NAME']).toUpperCase()).filter(Boolean)
+      );
+
+      // Keep only pending rows not yet reflected in Google Sheet CSV (and less than 20 mins old)
+      const now = Date.now();
+      localPendingRows = localPendingRows.filter((pr) => {
+        const name = String(pr['FULL NAME'] || '').toUpperCase();
+        const fresh = now - (pr._addedAt || 0) < 20 * 60 * 1000;
+        return fresh && !sheetNames.has(name);
+      });
+
+      try {
+        localStorage.setItem(STORAGE_LOCAL_ROWS, JSON.stringify(localPendingRows));
+      } catch (_) {}
+
+      localPendingRows.forEach((pr) => {
+        rows.push({ ...pr, _index: rows.length });
+      });
     }
 
     /* ---------- EXISTING TRACKER & PRINT FUNCTIONS ---------- */
@@ -1383,12 +1432,13 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const csvText = await res.text();
         parseCsv(csvText);
+        mergeLocalPendingRows();
         renderTable();
         if (statusEl) statusEl.textContent = `Live • ${rows.length} rows`;
       } catch (_) {
         if (statusEl) statusEl.textContent = 'Sync error';
         const bodyEl = document.getElementById('tableBody');
-        if (bodyEl) {
+        if (bodyEl && !rows.length) {
           bodyEl.innerHTML =
             `<tr><td colspan="6">Dili ma-load ang CSV link. I-check ang Publish to Web setting sa Google Sheet.</td></tr>`;
         }
@@ -1502,7 +1552,7 @@
       );
 
       for (const key of Object.keys(row)) {
-        if (key === '_index') continue;
+        if (key === '_index' || key === '_addedAt') continue;
         const normKey = String(key).toLowerCase().replace(/[^a-z0-9]+/g, '');
         if (normalizedTargets.includes(normKey)) {
           const val = String(row[key] ?? '').trim();
@@ -1562,10 +1612,10 @@
       const letterheadHtml = `
         <div class="letterhead-wrap">
           <div class="dswd-block">
-            <img src="dswd-logo.png" class="logo-dswd" alt="DSWD" loading="eager" decoding="sync" onerror="this.style.display='none'" />
+            <img src="${dswdLogoSrc}" class="logo-dswd" alt="DSWD" onerror="this.style.display='none'" />
             <div class="dswd-region-bar">Field Office - Caraga Region</div>
           </div>
-          <img src="bagong.png" class="logo-bagong" alt="Bagong Pilipinas" loading="eager" decoding="sync" onerror="this.style.display='none'" />
+          <img src="${bagongLogoSrc}" class="logo-bagong" alt="Bagong Pilipinas" onerror="this.style.display='none'" />
         </div>`;
 
       return [
@@ -1692,7 +1742,7 @@
       if (!row) return map;
 
       Object.keys(row).forEach((key) => {
-        if (key === '_index') return;
+        if (key === '_index' || key === '_addedAt') return;
         const val = String(row[key] ?? '');
         map[key] = val;
         map[key.trim()] = val;
