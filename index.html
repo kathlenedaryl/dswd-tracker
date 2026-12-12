@@ -1040,7 +1040,7 @@
       const upperName = [salutation, fullName].filter(Boolean).join(' ').toUpperCase();
 
       const addrHtml = [
-        upperName ? escapeHtml(upperName) : '',
+        upperName ? `<strong>${escapeHtml(upperName)}</strong>` : '',
         city ? `${escapeHtml(city)},` : '',
         province ? escapeHtml(province) : ''
       ]
@@ -1064,7 +1064,7 @@
       return [
         letterheadHtml,
         `<p class="left-block">${escapeHtml(letterDate)}</p>`,
-        `<p class="left-block"><strong>${addrHtml}</strong></p>`,
+        `<p class="left-block">${addrHtml}</p>`,
         `<p class="left-block">${dearText}</p>`,
         `<p>Congratulations!</p>`,
         `<p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>`,
