@@ -32,6 +32,7 @@
     }
 
     header {
+      width: 100%;
       background: linear-gradient(90deg, var(--blue-dark), var(--blue) 68%, var(--red));
       color: #fff;
       padding: 14px 24px;
@@ -70,6 +71,13 @@
       opacity: 0.92;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .status-pill {
       font-size: 12px;
       font-weight: 600;
@@ -77,20 +85,53 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 6px 12px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 20px auto;
       padding: 0 16px 32px;
       display: grid;
       gap: 16px;
     }
 
+    /* Collapsible Settings */
+    details.settings-drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    details.settings-drawer summary {
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      user-select: none;
+    }
+
+    details.settings-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.settings-drawer[open] summary {
+      border-bottom: 1px solid var(--border);
+    }
+
     .top-grid {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
       gap: 16px;
+      padding: 16px;
     }
 
     .panel {
@@ -99,6 +140,13 @@
       border-radius: 10px;
       padding: 16px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .sub-panel {
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
     }
 
     .panel-title {
@@ -162,6 +210,7 @@
       color: #fff;
       padding: 7px 13px;
       font-size: 12px;
+      white-space: nowrap;
     }
 
     .btn-print:hover {
@@ -231,6 +280,28 @@
 
     tr:hover td {
       background: #f8fbff;
+    }
+
+    .badge-printed {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+      white-space: nowrap;
     }
 
     /* Preview & Edit Modal */
@@ -324,6 +395,65 @@
       text-align: justify;
     }
 
+    .doc-editor .sub-note {
+      padding-left: 0.63cm;
+      margin-bottom: 6pt;
+      text-align: justify;
+    }
+
+    .doc-editor .signatory-block {
+      margin-top: 16pt;
+      margin-bottom: 14pt;
+      text-align: left;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-editor .divider-line {
+      border: none;
+      border-top: 1.5px solid #000;
+      margin: 14pt 0 10pt 0;
+    }
+
+    .doc-editor .conforme-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-editor .sig-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 28pt;
+      gap: 24px;
+    }
+
+    .doc-editor .sig-col-left {
+      width: 58%;
+      text-align: center;
+    }
+
+    .doc-editor .sig-col-right {
+      width: 32%;
+      text-align: center;
+    }
+
+    .doc-editor .sig-line {
+      border-top: 1px solid #000;
+      padding-top: 4pt;
+      font-size: 10.5pt;
+    }
+
+    .doc-editor .doc-footer {
+      margin-top: 24pt;
+      padding-top: 6pt;
+      border-top: 1px solid #000;
+      font-size: 8.5pt;
+      line-height: 1.3;
+      text-align: center;
+      color: #000;
+    }
+
     .modal-foot {
       padding: 12px 18px;
       border-top: 1px solid var(--border);
@@ -345,6 +475,7 @@
       }
     }
 
+    /* Print Mode */
     body.printing-letter > header,
     body.printing-letter > main {
       display: none !important;
@@ -381,7 +512,7 @@
       width: 100% !important;
       height: auto !important;
       min-height: auto !important;
-      padding: 0 !important;
+      padding: 0 0 42pt 0 !important;
       margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
@@ -418,10 +549,27 @@
       margin-bottom: 4pt !important;
     }
 
+    body.printing-letter #printArea .sub-note {
+      padding-left: 0.63cm !important;
+      margin-bottom: 6pt !important;
+    }
+
+    body.printing-letter #printArea .doc-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      font-size: 8.5pt !important;
+      border-top: 1px solid #000;
+      padding-top: 4pt;
+      text-align: center;
+    }
+
     @media print {
       @page {
         size: letter;
-        margin: 0.75in 0.85in;
+        margin: 0.7in 0.85in;
       }
     }
   </style>
@@ -435,59 +583,74 @@
         <p>Real-Time Google Sheet Tracker • Preview, Edit &amp; .docx Template Fill</p>
       </div>
     </div>
-    <div id="syncStatus" class="status-pill">Ready</div>
+    <div class="header-right">
+      <div id="syncStatus" class="status-pill">Ready</div>
+    </div>
   </header>
 
   <main class="container">
-    <section class="top-grid">
-      <div class="panel">
-        <div class="panel-title">Google Sheet CSV Source</div>
-        <div class="controls">
-          <input
-            id="csvUrlInput"
-            type="text"
-            value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv"
-          />
-          <button class="btn-primary" type="button" onclick="connectGoogleSheet()">Sync Now</button>
+    <details class="settings-drawer">
+      <summary>
+        <span>⚙️ Settings: Google Sheet CSV Source &amp; Word (.docx) Template</span>
+        <span style="font-size: 11px; color: var(--muted); font-weight: 500;">Click to expand / collapse</span>
+      </summary>
+      <div class="top-grid">
+        <div class="sub-panel">
+          <div class="panel-title">Google Sheet CSV Source</div>
+          <div class="controls">
+            <input
+              id="csvUrlInput"
+              type="text"
+              value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv"
+            />
+            <button class="btn-primary" type="button" onclick="connectGoogleSheet()">Sync Now</button>
+          </div>
+          <div class="hint">Auto-sync matag 15 seconds gikan sa na-publish nga Google Sheet CSV.</div>
         </div>
-        <div class="hint">Auto-sync matag 15 seconds gikan sa na-publish nga Google Sheet CSV.</div>
-      </div>
 
-      <div class="panel">
-        <div class="panel-title">Word (.docx) Template &amp; Reference Doc</div>
-        <div class="controls">
-          <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
-          <button class="btn-secondary" type="button" onclick="clearDocxTemplate()">Clear</button>
-        </div>
-        <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).</div>
-        <div class="doc-link-bar">
-          <a
-            href="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Reference Google Doc Format →
-          </a>
+        <div class="sub-panel">
+          <div class="panel-title">Word (.docx) Template &amp; Reference Doc</div>
+          <div class="controls">
+            <input id="docxInput" type="file" accept=".docx" onchange="handleDocxUpload(event)" />
+            <button class="btn-secondary" type="button" onclick="clearDocxTemplate()">Clear</button>
+          </div>
+          <div id="docxStatus" class="hint">Walay naka-cache nga .docx file (mogamit sa fallback .docx generator).</div>
+          <div class="doc-link-bar">
+            <a
+              href="https://docs.google.com/document/d/e/2PACX-1vTu-g-f8Df4Be0zIjZ4KNnQTocVqQWgTdFtfda-kA89xE6yfN3K-BiO6qhJCUzcTw/pub"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Reference Google Doc Format →
+            </a>
+          </div>
         </div>
       </div>
-    </section>
+    </details>
 
     <section class="panel">
       <div class="table-top">
         <div class="panel-title" style="margin: 0;">Tracker Records (<span id="rowCount">0</span>)</div>
-        <input id="searchInput" type="search" placeholder="Pangitaa ang pangalan, posisyon, o lugar..." oninput="renderTable()" />
+        <div class="controls" style="flex: 1; justify-content: flex-end;">
+          <input id="searchInput" type="search" style="max-width: 380px;" placeholder="Pangitaa ang pangalan, posisyon, o lugar..." oninput="renderTable()" />
+          <button class="btn-secondary" type="button" onclick="connectGoogleSheet()">↻ Refresh</button>
+        </div>
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr id="tableHead">
-              <th>Data</th>
-              <th style="width: 110px;">Action</th>
+              <th>Job Offer Date</th>
+              <th>Full Name</th>
+              <th>Position</th>
+              <th>Division / Program</th>
+              <th>Status</th>
+              <th style="width: 130px;">Action</th>
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="2">Nag-load sa data gikan sa Google Sheet...</td></tr>
+            <tr><td colspan="6">Nag-load sa data gikan sa Google Sheet...</td></tr>
           </tbody>
         </table>
       </div>
@@ -520,12 +683,14 @@
   <script>
     const STORAGE_DOCX_B64 = 'newTrackerDocxBase64';
     const STORAGE_DOCX_NAME = 'newTrackerDocxName';
+    const STORAGE_PRINTED = 'newTrackerPrintedRows';
 
     let headers = [];
     let rows = [];
     let selectedRow = null;
     let cachedDocxBase64 = localStorage.getItem(STORAGE_DOCX_B64) || '';
     let cachedDocxName = localStorage.getItem(STORAGE_DOCX_NAME) || '';
+    let printedRows = JSON.parse(localStorage.getItem(STORAGE_PRINTED) || '{}');
 
     updateDocxStatus();
     connectGoogleSheet();
@@ -535,7 +700,18 @@
       document.body.classList.remove('printing-letter');
     });
 
+    function markRowAsPrinted(row) {
+      if (!row) return;
+      const key = getField(row, ['FULL NAME', 'NAME']) || `row_${row._index}`;
+      printedRows[key] = true;
+      try {
+        localStorage.setItem(STORAGE_PRINTED, JSON.stringify(printedRows));
+      } catch (_) {}
+      renderTable();
+    }
+
     function printLetterNow() {
+      if (selectedRow) markRowAsPrinted(selectedRow);
       document.body.classList.add('printing-letter');
       window.print();
       setTimeout(() => {
@@ -571,9 +747,7 @@
         try {
           localStorage.setItem(STORAGE_DOCX_B64, cachedDocxBase64);
           localStorage.setItem(STORAGE_DOCX_NAME, cachedDocxName);
-        } catch (_) {
-          // Ignore storage quota errors on large files
-        }
+        } catch (_) {}
         updateDocxStatus();
       };
       reader.readAsDataURL(file);
@@ -608,7 +782,7 @@
         const bodyEl = document.getElementById('tableBody');
         if (bodyEl) {
           bodyEl.innerHTML =
-            `<tr><td colspan="${Math.max(headers.length + 1, 2)}">Dili ma-load ang CSV link. I-check ang Publish to Web setting sa Google Sheet.</td></tr>`;
+            `<tr><td colspan="6">Dili ma-load ang CSV link. I-check ang Publish to Web setting sa Google Sheet.</td></tr>`;
         }
       }
     }
@@ -662,18 +836,8 @@
     function renderTable() {
       const searchEl = document.getElementById('searchInput');
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const visibleCols = headers.filter(Boolean).slice(0, 6);
-      const headEl = document.getElementById('tableHead');
       const bodyEl = document.getElementById('tableBody');
       const countEl = document.getElementById('rowCount');
-
-      if (!visibleCols.length) {
-        headEl.innerHTML = '<th>Data</th><th style="width:110px;">Action</th>';
-      } else {
-        headEl.innerHTML =
-          visibleCols.map((c) => `<th>${escapeHtml(c)}</th>`).join('') +
-          '<th style="width:110px;">Action</th>';
-      }
 
       const filtered = rows.filter((r) =>
         !q || Object.values(r).some((v) => String(v).toLowerCase().includes(q))
@@ -682,22 +846,40 @@
       if (countEl) countEl.textContent = String(filtered.length);
 
       if (!filtered.length) {
-        bodyEl.innerHTML =
-          `<tr><td colspan="${Math.max(visibleCols.length + 1, 2)}">Walay nakit-an nga record.</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="6">Walay nakit-an nga record.</td></tr>`;
         return;
       }
 
       bodyEl.innerHTML = filtered
         .map((r) => {
-          const cells = visibleCols.length
-            ? visibleCols.map((c) => `<td>${escapeHtml(r[c] || '')}</td>`).join('')
-            : `<td>${escapeHtml(Object.values(r).filter((v) => typeof v === 'string').join(' | '))}</td>`;
+          const date = getField(r, ['JOB OFFER DATE', 'DATE', 'OFFER DATE']);
+          const fullName =
+            getField(r, ['FULL NAME', 'NAME']) ||
+            [
+              getField(r, ['FIRST NAME']),
+              getField(r, ['MIDDLE INITIAL', 'MI']),
+              getField(r, ['LAST NAME'])
+            ]
+              .filter(Boolean)
+              .join(' ');
+          const position = getField(r, ['POSITION', 'OFFERED POSITION']);
+          const unit = getField(r, ['DIVISION/SECTION/PROGRAM', 'DIVISION', 'SECTION', 'PROGRAM']);
+
+          const key = fullName || `row_${r._index}`;
+          const isPrinted = Boolean(printedRows[key]);
+          const badge = isPrinted
+            ? `<span class="badge-printed">Printed ✓</span>`
+            : `<span class="badge-pending">Pending</span>`;
 
           return `
             <tr>
-              ${cells}
+              <td>${escapeHtml(date)}</td>
+              <td><strong>${escapeHtml(fullName)}</strong></td>
+              <td>${escapeHtml(position)}</td>
+              <td>${escapeHtml(unit)}</td>
+              <td>${badge}</td>
               <td>
-                <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Print</button>
+                <button class="btn-print" type="button" onclick="openEditBeforePrint(${r._index})">Preview / Print</button>
               </td>
             </tr>
           `;
@@ -754,8 +936,10 @@
       const coordinator = getField(row, ['ONBOARDING COORDINATOR', 'COORDINATOR']);
       const mobile = getField(row, ['MOBILE NUMBER', 'CONTACT NUMBER', 'MOBILE']);
 
+      const upperName = [salutation, fullName].filter(Boolean).join(' ').toUpperCase();
+
       const addrHtml = [
-        fullName ? `<strong>${escapeHtml(fullName)}</strong>` : '',
+        upperName ? `<strong>${escapeHtml(upperName)}</strong>` : '',
         city ? `${escapeHtml(city)},` : '',
         province ? escapeHtml(province) : ''
       ]
@@ -763,7 +947,7 @@
         .join('<br>');
 
       const dearTarget = [salutation, properLast].filter(Boolean).join(' ');
-      const dearText = `Dear <strong><em>${escapeHtml(dearTarget)}:</em></strong>`;
+      const dearText = `Dear ${escapeHtml(dearTarget)}:`;
 
       return [
         `<p class="left-block">${escapeHtml(letterDate)}</p>`,
@@ -779,9 +963,41 @@
         `<p class="num-item">5. The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>`,
         `<p>Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>`,
         `<p class="num-item">1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>`,
-        `<p class="sub-item">1. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
-        `<p class="sub-item">2. Signing of contract and job offer;</p>`,
-        `<p>Tentative assumption date is on <strong>${escapeHtml(assumptionDate)}</strong>. For onboarding concerns, please coordinate with <strong>${escapeHtml(coordinator)}</strong> (${escapeHtml(mobile)}).</p>`
+        `<p class="sub-item">a. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
+        `<p class="sub-item">b. Signing of contract and job offer;</p>`,
+        `<p class="sub-item">c. Attend the HR Orientation; and</p>`,
+        `<p class="sub-item">d. Obtain Landbank of the Philippines (LBP) Certification (Only for those who don’t have an LBP Payroll account yet.)</p>`,
+        `<p class="sub-note">Should there be any concerns on your availability on the scheduled date, kindly coordinate ahead of time with the HRPPMS Onboarding Staff to discuss possible rescheduling of your onboarding activities.</p>`,
+        `<p class="num-item">2. After complying step 1, the newly hired staff will be endorsed to Personnel Administration Section (PAS) for the creation of their MyPORTAL account, enrolment to biometrics, and issuance of their temporary employee ID.</p>`,
+        `<p class="num-item">3. The newly hired staff visits the BIR Office Butuan Branch to comply with the necessary BIR Certifications and LBP Butuan Branch to comply with Set B of the pre-employment requirements. (Please refer to the attached pre-employment requirements for the instructions.)</p>`,
+        `<p class="num-item">4. The newly hired staff attends the monthly Department Orientation for Newly Hired Employees. (This is to be scheduled on a separate date. You will be notified through text by the Learning and Development Section).</p>`,
+        `<p class="num-item">5. Once all the pre-employment requirements are accomplished, for the newly hired staff assigned in the field office, you will be introduced to your respective office by the assigned Onboarding Coordinator. For field-based staff, make sure that you obtain your introductory letter and signed Certification of Assumption to Duty prior to your deployment.</p>`,
+        `<p class="num-item">6. Lastly, upon arrival to the area of assignment, the newly hired staff shall inform the HRPPMS of their arrival thru email along with the copy of assumption to duty duly signed by the immediate supervisor.</p>`,
+        `<p>Please be informed that you are required to assume/report for duty starting on <strong>${escapeHtml(assumptionDate)}</strong> or upon the completion of all your requirements. If you encounter any issues with the given schedule, please do not hesitate to contact your assigned Onboarding Coordinator, <strong>${escapeHtml(coordinator)}</strong> through his/her <strong>${escapeHtml(mobile)}</strong> or email <strong>onboarding.focrg@dswd.gov.ph</strong>.</p>`,
+        `<p>In cases wherein you can’t comply with the requirements prior to your effective date, please be informed that the release of your initial salary will depend on your prompt compliance with the pre-employment requirements; and the availability of personnel to sign the contract of service and payroll. Thus, you may assume your duty and request for an extension of the deadline for the submission of your requirements (stipulated in the Annex A); but please be aware that this will result in a delay in the release of your salary.</p>`,
+        `<p>If you agree with the aforementioned provisions/statements, please affix your signature in the space provided below and return the form to the HRPPM Section.</p>`,
+        `<p>Thank you and we are looking forward to working with you with utmost confidence that you can contribute significantly to the goal and objective of the Department.</p>`,
+        `<div class="signatory-block">
+          <p style="margin-bottom: 24pt;">Sincerely,</p>
+          <p style="margin-bottom: 0;"><strong>GENELYN P. MARTURILLAS</strong><br>HRPPMS Head, AO V<br>DSWD Caraga</p>
+        </div>`,
+        `<div class="conforme-block">
+          <hr class="divider-line" />
+          <p>I, the undersigned, hereby accept the position <strong>${escapeHtml(position)}</strong> with a monthly gross compensation of <strong>Php ${escapeHtml(gross)}</strong>, effective __________________.</p>
+          <div class="sig-row">
+            <div class="sig-col-left">
+              <div class="sig-line">Signature over Printed Name</div>
+            </div>
+            <div class="sig-col-right">
+              <div class="sig-line">Date</div>
+            </div>
+          </div>
+        </div>`,
+        `<div class="doc-footer">
+          DSWD Field Office Caraga, R. Palma Street, Butuan City, Philippines 8600<br>
+          e-mail: focrg@dswd.gov.ph &nbsp;|&nbsp; Tel. Nos. : (085) 342-5619 to 20 &nbsp;|&nbsp; Telefax : (085) 815-9173<br>
+          Website: https://caraga.dswd.gov.ph
+        </div>`
       ].join('\n');
     }
 
@@ -830,13 +1046,12 @@
     function extractPlainLinesFromEditor() {
       const area = document.getElementById('printArea');
       if (!area) return [];
-      const blocks = area.querySelectorAll('p, div');
+      const blocks = area.querySelectorAll('p, .sig-line, .doc-footer');
       if (!blocks.length) {
         return String(area.innerText || '').split(/\r?\n/);
       }
       const lines = [];
       blocks.forEach((el) => {
-        if (el === area) return;
         lines.push(String(el.innerText || '').replace(/\u00a0/g, ' '));
       });
       return lines;
@@ -941,9 +1156,7 @@
             );
           });
         }
-      } catch (_) {
-        // Fall back to generated docx below if template placeholders fail
-      }
+      } catch (_) {}
 
       return null;
     }
@@ -1003,6 +1216,7 @@
     }
 
     async function downloadFilledDocx() {
+      if (selectedRow) markRowAsPrinted(selectedRow);
       const nameRaw = getField(selectedRow, ['FULL NAME', 'NAME']) || 'letter';
       const fileName = `${nameRaw.replace(/\s+/g, '_')}.docx`;
 
