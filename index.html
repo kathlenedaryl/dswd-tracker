@@ -66,65 +66,226 @@
         .annex-fill-left { display: inline-block; border-bottom: 1px solid #000000; min-width: 150px; padding: 0 5px; font-weight: 700; text-align: left; line-height: 1.2; }
         .annex-b-footer { padding-top: 8pt; margin-top: 12pt; border-top: 1px solid #334155; text-align: center; font-family: Arial, Helvetica, sans-serif; font-size: 8pt; line-height: 1.35; color: #334155; }
 
-        /* Job Offer Letter Editor (Arial 11pt, 2-Page Official Format) */
+        /* ==================== JOB OFFER LETTER (100% EXACT 2-PAGE FORMAT) ==================== */
         .jo-doc-editor {
             width: 100%;
-            height: auto;
-            min-height: 680px;
-            padding: 42px 58px 48px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-family: Arial, sans-serif;
-            font-size: 11pt;
-            line-height: 1.15;
-            color: #000;
-            background: #fff;
-            text-align: justify;
-            overflow: visible;
+            background: transparent;
+            padding: 0;
+            border: none;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
         }
-        .jo-doc-editor:focus { outline: 2px solid #0038A8; }
-        .jo-print-table, .jo-print-tbody, .jo-tr, .jo-td { display: block; }
-        .jo-print-thead, .jo-print-tfoot { display: none; }
-        .jo-doc-editor .letterhead-wrap { display: flex; align-items: center; gap: 20px; margin-bottom: 18pt; }
-        .jo-doc-editor .dswd-block { display: inline-block; width: 195px; }
-        .jo-doc-editor .logo-dswd { width: 100%; height: auto; display: block; }
-        .jo-doc-editor .dswd-region-bar {
+        .jo-doc-editor:focus { outline: none; }
+
+        .jo-page {
+            width: 8.5in;
+            height: 11in;
+            margin: 0 auto 1.25rem auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.2;
+            color: #000000;
+            text-align: justify;
+            overflow: hidden;
+        }
+        .jo-page-1 {
+            padding: 0.6in 0.92in 0.48in 0.92in;
+        }
+        .jo-page-2 {
+            padding: 0.92in 0.92in 0.48in 0.92in;
+        }
+        .jo-page-content {
+            flex: 1;
+        }
+
+        .jo-page .letterhead-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14pt;
+        }
+        .jo-page .dswd-block {
+            display: inline-block;
+            width: 158px;
+        }
+        .jo-page .logo-dswd {
             width: 100%;
-            background-color: #26338a;
+            height: auto;
+            display: block;
+        }
+        .jo-page .dswd-region-bar {
+            width: 100%;
+            background-color: #324497;
             color: #ffffff;
-            font-family: Arial, sans-serif;
-            font-size: 9pt;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8pt;
             font-weight: 700;
             text-align: center;
-            padding: 3px 4px;
-            margin-top: -14px;
+            padding: 2px 4px;
+            margin-top: -10px;
             position: relative;
             z-index: 2;
-            letter-spacing: 0.2px;
+            letter-spacing: 0.15px;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        .jo-doc-editor .logo-bagong { height: 72px; width: auto; display: block; }
-        .jo-doc-editor p { margin: 12pt 0; text-align: justify; }
-        .jo-doc-editor .left-block { text-align: left; margin: 10pt 0; }
-        .jo-doc-editor .num-item { padding-left: 0.65cm; text-indent: -0.65cm; margin: 6pt 0; text-align: justify; }
-        .jo-doc-editor .sub-item { padding-left: 1.25cm; text-indent: -0.5cm; margin: 3pt 0; text-align: justify; }
-        .jo-doc-editor .sub-note { padding-left: 0.65cm; margin: 6pt 0; text-align: justify; }
-        .jo-doc-editor .signatory-block { margin-top: 16pt; margin-bottom: 14pt; text-align: left; break-inside: avoid; page-break-inside: avoid; }
-        .jo-doc-editor .divider-line { border: none; border-top: 1.5px solid #000; margin: 14pt 0 10pt 0; }
-        .jo-doc-editor .conforme-block { break-inside: avoid; page-break-inside: avoid; }
-        .jo-doc-editor .sig-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 28pt; gap: 24px; }
-        .jo-doc-editor .sig-col-left { width: 58%; text-align: center; }
-        .jo-doc-editor .sig-col-right { width: 32%; text-align: center; }
-        .jo-doc-editor .sig-line { border-top: 1px solid #000; padding-top: 4pt; font-size: 10.5pt; }
-        .jo-doc-editor .doc-footer { margin-top: 24pt; padding-top: 6pt; border-top: 1px solid #000; font-size: 8.5pt; line-height: 1.3; text-align: center; color: #000; }
+        .jo-page .logo-bagong {
+            height: 58px;
+            width: auto;
+            display: block;
+        }
 
-        #jo-fixed-print-footer {
-            display: none;
+        .jo-page p {
+            margin: 0 0 9pt 0;
+            text-align: justify;
+        }
+        .jo-page .jo-date {
+            text-align: left;
+            margin: 0 0 12pt 0;
+        }
+        .jo-page .jo-addr {
+            text-align: left;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0 0 12pt 0;
+        }
+        .jo-page .jo-salutation {
+            text-align: left;
+            margin: 0 0 16pt 0;
+        }
+        .jo-page .jo-congrats {
+            text-align: left;
+            margin: 0 0 11pt 0;
+        }
+
+        .jo-page .num-item {
+            padding-left: 0.28in;
+            text-indent: -0.28in;
+            margin: 0 0 3.5pt 0;
+            text-align: justify;
+        }
+        .jo-page .num-item-p2 {
+            padding-left: 0.28in;
+            text-indent: -0.28in;
+            margin: 0 0 4pt 0;
+            text-align: justify;
+        }
+        .jo-page .num-label {
+            display: inline-block;
+            width: 0.28in;
+            text-indent: 0;
+        }
+        .jo-page .sub-item {
+            padding-left: 0.56in;
+            text-indent: -0.24in;
+            margin: 0 0 2pt 0;
+            text-align: justify;
+        }
+        .jo-page .sub-label {
+            display: inline-block;
+            width: 0.24in;
+            text-indent: 0;
+        }
+        .jo-page .jo-note-italic {
+            margin: 12pt 0 0 0;
+            font-style: italic;
+            text-align: justify;
+        }
+
+        .jo-page .jo-p2-closing {
+            margin-top: 10pt;
+        }
+        .jo-page .jo-p2-closing p {
+            margin: 0 0 10pt 0;
+        }
+        .jo-page .jo-sincerely {
+            margin: 12pt 0 30pt 0 !important;
+            text-align: left !important;
+        }
+        .jo-page .jo-signatory {
+            text-align: left;
+            line-height: 1.25;
+            margin: 0 0 14pt 0;
+        }
+        .jo-page .jo-divider {
+            border: none;
+            border-top: 1.5px solid #000000;
+            margin: 12pt 0 12pt 0;
+        }
+        .jo-page .jo-conforme-text {
+            margin: 0 0 28pt 0;
+            text-align: justify;
+        }
+        .jo-page .jo-sig-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 26pt;
+        }
+        .jo-page .jo-sig-left {
+            width: 2.3in;
+            text-align: left;
+        }
+        .jo-page .jo-sig-right {
+            width: 1.2in;
+            text-align: center;
+        }
+        .jo-page .jo-sig-line {
+            border-top: 1.2px solid #000000;
+            padding-top: 3pt;
+            font-size: 9.8pt;
+        }
+        .jo-page .jo-sig-left .jo-sig-line {
+            padding-left: 4px;
+        }
+
+        /* Page 1 Exact Footer */
+        .jo-p1-footer {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            color: #000000;
+            font-size: 8pt;
+            line-height: 1.25;
+            margin-top: 8pt;
+        }
+        .jo-p1-footer .jo-p1-num {
+            font-weight: 700;
+            text-align: left;
+            margin-bottom: 6pt;
+            font-size: 8pt;
+        }
+        .jo-p1-footer .jo-p1-info {
+            text-align: center;
+            font-size: 7.8pt;
+        }
+        .jo-p1-footer .jo-p1-info a,
+        .jo-p1-footer .jo-p1-info span.url-ul {
+            text-decoration: underline;
+            color: #000000;
+        }
+
+        /* Page 2 Exact Footer */
+        .jo-p2-footer {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            color: #000000;
+            text-align: center;
+            font-weight: 700;
+            font-size: 7.8pt;
+            line-height: 1.25;
+            margin-top: 8pt;
+        }
+        .jo-p2-footer .jo-p2-line {
+            border-top: 1.5px solid #000000;
+            margin: 2pt 0 2pt 0;
         }
 
         @media print {
-            /* Valid @page rule with 0 margin to eliminate browser date/time, title, URL, and page number */
             @page {
                 size: letter portrait;
                 margin: 0;
@@ -148,11 +309,12 @@
                 width: 100% !important;
                 height: auto !important;
                 overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             /* Annex B Print Mode */
-            body:not(.printing-job-offer):not(.printing-dashboard) #jo-previewModal,
-            body:not(.printing-job-offer):not(.printing-dashboard) #jo-fixed-print-footer {
+            body:not(.printing-job-offer):not(.printing-dashboard) #jo-previewModal {
                 display: none !important;
             }
             body:not(.printing-job-offer):not(.printing-dashboard) #annex-b-modal {
@@ -187,16 +349,30 @@
             body.printing-dashboard #app-header,
             body.printing-dashboard #app-main { display: block !important; padding: 0.45in !important; }
             body.printing-dashboard #annex-b-modal,
-            body.printing-dashboard #jo-previewModal,
-            body.printing-dashboard #jo-fixed-print-footer { display: none !important; }
+            body.printing-dashboard #jo-previewModal { display: none !important; }
 
-            /* Job Offer Letter Print Mode (Arial 11pt, 2-Page Exact Fit, Fixed Bottom Footer) */
+            /* Job Offer Letter Exact 2-Page Print Mode */
             body.printing-job-offer #annex-b-modal { display: none !important; }
             body.printing-job-offer #jo-previewModal {
-                position: static !important; display: block !important; padding: 0 !important; background: #fff !important;
+                position: static !important;
+                display: block !important;
+                inset: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
             }
             body.printing-job-offer #jo-previewModal > div {
-                display: block !important; max-width: none !important; max-height: none !important; height: auto !important; overflow: visible !important; border-radius: 0 !important; box-shadow: none !important; border: none !important;
+                display: block !important;
+                max-width: none !important;
+                width: 100% !important;
+                max-height: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
             }
             body.printing-job-offer #jo-previewModal .jo-modal-head,
             body.printing-job-offer #jo-previewModal .jo-modal-hint,
@@ -204,68 +380,41 @@
                 display: none !important;
             }
             body.printing-job-offer #jo-previewModal .jo-modal-body {
-                display: block !important; padding: 0 !important; overflow: visible !important; background: #fff !important;
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
             }
             body.printing-job-offer #jo-printArea {
-                width: 100% !important; height: auto !important; min-height: auto !important; padding: 0 2.54cm !important; margin: 0 !important; border: none !important; border-radius: 0 !important; font-family: Arial, sans-serif !important; font-size: 11pt !important; line-height: 1.12 !important; color: #000 !important; text-align: justify !important; overflow: visible !important; box-sizing: border-box !important;
-            }
-            body.printing-job-offer .jo-print-table {
-                display: table !important; width: 100% !important; border-collapse: collapse !important;
-            }
-            body.printing-job-offer .jo-print-thead {
-                display: table-header-group !important;
-            }
-            body.printing-job-offer .jo-print-tbody {
-                display: table-row-group !important;
-            }
-            body.printing-job-offer .jo-print-tfoot {
-                display: table-footer-group !important;
-            }
-            body.printing-job-offer .jo-tr {
-                display: table-row !important;
-            }
-            body.printing-job-offer .jo-td {
-                display: table-cell !important;
-            }
-            body.printing-job-offer .jo-thead-spacer {
-                height: 1.1cm !important;
-            }
-            body.printing-job-offer .jo-tfoot-spacer {
-                height: 2.0cm !important;
-            }
-            body.printing-job-offer #jo-printArea .letterhead-wrap { display: flex !important; align-items: center !important; gap: 20px !important; margin-top: 0 !important; margin-bottom: 10pt !important; }
-            body.printing-job-offer #jo-printArea .dswd-block { display: inline-block !important; width: 190px !important; }
-            body.printing-job-offer #jo-printArea .logo-dswd { width: 100% !important; height: auto !important; }
-            body.printing-job-offer #jo-printArea .dswd-region-bar {
-                width: 100% !important; background-color: #26338a !important; color: #ffffff !important; margin-top: -14px !important; position: relative !important; z-index: 2 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-            }
-            body.printing-job-offer #jo-printArea .logo-bagong { height: 68px !important; width: auto !important; }
-            body.printing-job-offer #jo-printArea p { margin: 7pt 0 !important; text-align: justify !important; }
-            body.printing-job-offer #jo-printArea .left-block { text-align: left !important; margin: 6pt 0 !important; }
-            body.printing-job-offer #jo-printArea .num-item { padding-left: 0.65cm !important; text-indent: -0.65cm !important; margin: 3.5pt 0 !important; text-align: justify !important; }
-            body.printing-job-offer #jo-printArea .sub-item { padding-left: 1.25cm !important; text-indent: -0.5cm !important; margin: 2pt 0 !important; text-align: justify !important; }
-            body.printing-job-offer #jo-printArea .sub-note { padding-left: 0.65cm !important; margin: 3.5pt 0 !important; text-align: justify !important; }
-            body.printing-job-offer #jo-printArea .signatory-block { margin-top: 10pt !important; margin-bottom: 8pt !important; }
-            body.printing-job-offer #jo-printArea .divider-line { margin: 8pt 0 6pt 0 !important; }
-            body.printing-job-offer #jo-printArea .sig-row { margin-top: 20pt !important; }
-            body.printing-job-offer #jo-printArea .doc-footer {
-                display: none !important;
-            }
-            body.printing-job-offer #jo-fixed-print-footer {
                 display: block !important;
-                position: fixed !important;
-                bottom: 0.75cm !important;
-                left: 2.54cm !important;
-                right: 2.54cm !important;
-                padding-top: 5pt !important;
-                border-top: 1px solid #000 !important;
-                font-family: Arial, sans-serif !important;
-                font-size: 8.5pt !important;
-                line-height: 1.3 !important;
-                text-align: center !important;
-                color: #000 !important;
-                background: #fff !important;
-                z-index: 9999 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
+            body.printing-job-offer .jo-page {
+                width: 8.5in !important;
+                height: 10.96in !important;
+                margin: 0 auto !important;
+                border: none !important;
+                box-shadow: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                overflow: hidden !important;
+            }
+            body.printing-job-offer .jo-page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            body.printing-job-offer .jo-page .dswd-region-bar {
+                background-color: #324497 !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
     </style>
@@ -950,15 +1099,15 @@
     </div>
 
     <!-- Job Offer Letter Preview & Print Modal -->
-    <div id="jo-previewModal" class="hidden fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+    <div id="jo-previewModal" class="hidden fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[95vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
             <div class="jo-modal-head bg-dswd-blue text-white px-5 py-3.5 flex justify-between items-center">
-                <strong id="jo-modalTitle" class="text-sm sm:text-base">Preview &amp; Edit Before Print</strong>
+                <strong id="jo-modalTitle" class="text-sm sm:text-base">Preview &amp; Edit Before Print (2-Page Official Format)</strong>
                 <button type="button" onclick="joCloseModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Close</button>
             </div>
-            <div class="jo-modal-body p-4 overflow-y-auto bg-slate-200/80">
-                <div class="jo-modal-hint text-xs text-slate-600 mb-3">
-                    Ang data sa gipili nimong row ang na-load sa ubos. Pwede nimo i-edit direkta ang sulod o i-click ang <strong>Edit Applicant Data</strong> kung naay usbon sa record.
+            <div class="jo-modal-body p-4 overflow-auto bg-slate-200/80 custom-scrollbar">
+                <div class="jo-modal-hint text-xs text-slate-600 mb-3 text-center">
+                    Eksakto nga 2-Page Letter Layout — pwede nimo i-click ug i-edit direkta ang sulod sa matag page sa dili pa i-print.
                 </div>
                 <div id="jo-printArea" class="jo-doc-editor" contenteditable="true"></div>
             </div>
@@ -974,13 +1123,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Dedicated Bottom Fixed Footer for Job Offer Print -->
-    <div id="jo-fixed-print-footer">
-        DSWD Field Office Caraga, R. Palma Street, Butuan City, Philippines 8600<br>
-        e-mail: focrg@dswd.gov.ph &nbsp;|&nbsp; Tel. Nos. : (085) 342-5619 to 20 &nbsp;|&nbsp; Telefax : (085) 815-9173<br>
-        Website: https://caraga.dswd.gov.ph
     </div>
 
     <!-- Toast Notification -->
@@ -1560,8 +1702,12 @@
         }
         function saveAndPrintAnnexB() {
             saveAnnexBFieldsOnly(true);
+            document.title = '';
             document.body.classList.remove('printing-dashboard', 'printing-job-offer');
-            setTimeout(() => window.print(), 120);
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => { document.title = ORIGINAL_DOC_TITLE; }, 500);
+            }, 120);
         }
         function printDashboard() {
             document.body.classList.remove('printing-job-offer');
@@ -2111,50 +2257,109 @@
             const mobile = joGetField(row, ['MOBILE NUMBER', 'CONTACT NUMBER', 'MOBILE']);
 
             const upperName = [salutation, fullName].filter(Boolean).join(' ').toUpperCase();
-            const addrHtml = [upperName ? `<strong>${escapeHtml(upperName)}</strong>` : '', city ? `${escapeHtml(city)},` : '', province ? escapeHtml(province) : ''].filter(Boolean).join('<br>');
+            const addrLines = [
+                upperName ? escapeHtml(upperName) : '',
+                city ? `${escapeHtml(city)},` : '',
+                province ? escapeHtml(province) : ''
+            ].filter(Boolean).join('<br>');
             const dearTarget = [joToProperCase(salutation), joToProperCase(properLast)].filter(Boolean).join(' ');
 
-            const bodyContent = [
-                `<div class="letterhead-wrap"><div class="dswd-block"><img src="${joDswdLogoSrc}" class="logo-dswd" alt="DSWD" onerror="this.style.display='none'" /><div class="dswd-region-bar">Field Office - Caraga Region</div></div><img src="${joBagongLogoSrc}" class="logo-bagong" alt="Bagong Pilipinas" onerror="this.style.display='none'" /></div>`,
-                `<p class="left-block">${escapeHtml(letterDate)}</p>`,
-                `<p class="left-block">${addrHtml}</p>`,
-                `<p class="left-block">Dear <strong><em>${escapeHtml(dearTarget)}:</em></strong></p>`,
-                `<p>Congratulations!</p>`,
-                `<p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>`,
-                `<p>The position we are offering of which you applied for is <strong>${escapeHtml(position)}</strong> which is based within <strong>Field Office Caraga</strong>. Hence, the terms of reference of the position are as follows;</p>`,
-                `<p class="num-item">1. This position is assigned or shall report to the <strong>${escapeHtml(unit)}</strong> under the supervision of the Regional Program Coordinator, <strong>${escapeHtml(supervisor)}</strong>.</p>`,
-                `<p class="num-item">2. The Department currently adopts a Full Flexitime schedule, in which all employees must complete <strong>forty (40) hours per week</strong>. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)</p>`,
-                `<p class="num-item">3. This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.</p>`,
-                `<p class="num-item">4. The monthly gross compensation is <strong>Php ${escapeHtml(gross)}</strong> and having NO extra or other benefits as inherent for a Contract of Service employment basis.</p>`,
-                `<p class="num-item">5. The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>`,
-                `<p>Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>`,
-                `<p class="num-item">1. The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>`,
-                `<p class="sub-item">a. Submission of the Set A of the attached pre-employment requirements (Annex A);</p>`,
-                `<p class="sub-item">b. Signing of contract and job offer;</p>`,
-                `<p class="sub-item">c. Attend the HR Orientation; and</p>`,
-                `<p class="sub-item">d. Obtain Landbank of the Philippines (LBP) Certification (Only for those who don’t have an LBP Payroll account yet.)</p>`,
-                `<p class="sub-note">Should there be any concerns on your availability on the scheduled date, kindly coordinate ahead of time with the HRPPMS Onboarding Staff to discuss possible rescheduling of your onboarding activities.</p>`,
-                `<p class="num-item">2. After complying step 1, the newly hired staff will be endorsed to Personnel Administration Section (PAS) for the creation of their MyPORTAL account, enrolment to biometrics, and issuance of their temporary employee ID.</p>`,
-                `<p class="num-item">3. The newly hired staff visits the BIR Office Butuan Branch to comply with the necessary BIR Certifications and LBP Butuan Branch to comply with Set B of the pre-employment requirements. (Please refer to the attached pre-employment requirements for the instructions.)</p>`,
-                `<p class="num-item">4. The newly hired staff attends the monthly Department Orientation for Newly Hired Employees. (This is to be scheduled on a separate date. You will be notified through text by the Learning and Development Section).</p>`,
-                `<p class="num-item">5. Once all the pre-employment requirements are accomplished, for the newly hired staff assigned in the field office, you will be introduced to your respective office by the assigned Onboarding Coordinator. For field-based staff, make sure that you obtain your introductory letter and signed Certification of Assumption to Duty prior to your deployment.</p>`,
-                `<p class="num-item">6. Lastly, upon arrival to the area of assignment, the newly hired staff shall inform the HRPPMS of their arrival thru email along with the copy of assumption to duty duly signed by the immediate supervisor.</p>`,
-                `<p>Please be informed that you are required to assume/report for duty starting on <strong>${escapeHtml(assumptionDate)}</strong> or upon the completion of all your requirements. If you encounter any issues with the given schedule, please do not hesitate to contact your assigned Onboarding Coordinator, <strong>${escapeHtml(coordinator)}</strong> through his/her <strong>${escapeHtml(mobile)}</strong> or email <strong>onboarding.focrg@dswd.gov.ph</strong>.</p>`,
-                `<p>In cases wherein you can’t comply with the requirements prior to your effective date, please be informed that the release of your initial salary will depend on your prompt compliance with the pre-employment requirements; and the availability of personnel to sign the contract of service and payroll. Thus, you may assume your duty and request for an extension of the deadline for the submission of your requirements (stipulated in the Annex A); but please be aware that this will result in a delay in the release of your salary.</p>`,
-                `<p>If you agree with the aforementioned provisions/statements, please affix your signature in the space provided below and return the form to the HRPPM Section.</p>`,
-                `<p>Thank you and we are looking forward to working with you with utmost confidence that you can contribute significantly to the goal and objective of the Department.</p>`,
-                `<div class="signatory-block"><p style="margin-bottom: 24pt;">Sincerely,</p><p style="margin-bottom: 0;"><strong>GENELYN P. MARTURILLAS</strong><br>HRPPMS Head, AO V<br>DSWD Caraga</p></div>`,
-                `<div class="conforme-block"><hr class="divider-line" /><p>I, the undersigned, hereby accept the position <strong>${escapeHtml(position)}</strong> with a monthly gross compensation of <strong>Php ${escapeHtml(gross)}</strong>, effective __________________.</p><div class="sig-row"><div class="sig-col-left"><div class="sig-line">Signature over Printed Name</div></div><div class="sig-col-right"><div class="sig-line">Date</div></div></div></div>`
-            ].join('\n');
+            const page1 = `
+                <div class="jo-page jo-page-1">
+                    <div class="jo-page-content">
+                        <div class="letterhead-wrap">
+                            <div class="dswd-block">
+                                <img src="${joDswdLogoSrc}" class="logo-dswd" alt="DSWD" onerror="this.style.display='none'" />
+                                <div class="dswd-region-bar">Field Office - Caraga Region</div>
+                            </div>
+                            <img src="${joBagongLogoSrc}" class="logo-bagong" alt="Bagong Pilipinas" onerror="this.style.display='none'" />
+                        </div>
 
-            return [
-                `<div class="jo-print-table">`,
-                `<div class="jo-print-thead"><div class="jo-tr"><div class="jo-td jo-thead-spacer"></div></div></div>`,
-                `<div class="jo-print-tbody"><div class="jo-tr"><div class="jo-td">${bodyContent}</div></div></div>`,
-                `<div class="jo-print-tfoot"><div class="jo-tr"><div class="jo-td jo-tfoot-spacer"></div></div></div>`,
-                `</div>`,
-                `<div class="doc-footer">DSWD Field Office Caraga, R. Palma Street, Butuan City, Philippines 8600<br>e-mail: focrg@dswd.gov.ph &nbsp;|&nbsp; Tel. Nos. : (085) 342-5619 to 20 &nbsp;|&nbsp; Telefax : (085) 815-9173<br>Website: https://caraga.dswd.gov.ph</div>`
-            ].join('\n');
+                        <p class="jo-date">${escapeHtml(letterDate)}</p>
+                        <div class="jo-addr">${addrLines}</div>
+                        <p class="jo-salutation">Dear <strong><em>${escapeHtml(dearTarget)}:</em></strong></p>
+
+                        <p class="jo-congrats">Congratulations!</p>
+
+                        <p>We are pleased to inform you that you have been selected to work with the Department of Social Welfare and Development Caraga Region.</p>
+
+                        <p>The position we are offering of which you applied for is <strong>${escapeHtml(position)}</strong> which is based within <strong>Field Office Caraga</strong>. Hence, the terms of reference of the position are as follows;</p>
+
+                        <p class="num-item"><span class="num-label">1.</span>This position is assigned or shall report to the <strong>${escapeHtml(unit)}</strong> under the supervision of the Regional Program Coordinator, <strong>${escapeHtml(supervisor)}</strong>.</p>
+                        <p class="num-item"><span class="num-label">2.</span>The Department currently adopts a Full Flexitime schedule, in which all employees must complete <strong>forty (40) hours per week</strong>. On Monday, all employees should time in before 8:00 AM to avoid being tagged as late. For the rest of the days of the week (Tuesday-Friday), full flexitime will be applicable however, employees may only time-in before 8:30 AM for field-based employees and 9:00 AM for field-office employees to avoid being tagged as late (You may refer to your HR orientation guide for more detailed explanation.)</p>
+                        <p class="num-item"><span class="num-label">3.</span>This position is not a regular/permanent status. You will be under a Contract of Service employment status. Hence, engagement will be on a Memorandum of Agreement (MOA) basis.</p>
+                        <p class="num-item"><span class="num-label">4.</span>The monthly gross compensation is <strong>Php ${escapeHtml(gross)}</strong> and having NO extra or other benefits as inherent for a Contract of Service employment basis.</p>
+                        <p class="num-item" style="margin-bottom: 10pt;"><span class="num-label">5.</span>The contract duration is until <strong>${escapeHtml(duration)}</strong> and may be renewed or terminated subject to the availability of funds and other conditions stipulated in the contract. We therefore advise you to carefully read the contract before signing the document.</p>
+
+                        <p style="margin-bottom: 8pt;">Prior to your deployment at your assigned area or duty, you are required to undergo the onboarding process, which are as follows:</p>
+
+                        <p class="num-item" style="margin-bottom: 3pt;"><span class="num-label">1.</span>The newly hired staff reports to the DSWD Human Resource Planning and Performance Management Section (HRPPMS) on <strong>${escapeHtml(reportDate)}</strong> or earlier (<em>at least five (5) working days upon receipt of this job offer via email</em>) for the following activities:</p>
+                        <p class="sub-item"><span class="sub-label">1.</span>Submission of the Set A of the attached pre-employment requirements (Annex A);</p>
+                        <p class="sub-item"><span class="sub-label">2.</span>Signing of contract and job offer;</p>
+                        <p class="sub-item"><span class="sub-label">3.</span>Attend the HR Orientation; and</p>
+                        <p class="sub-item"><span class="sub-label">4.</span>Obtain Landbank of the Philippines (LBP) Certification (<em>Only for those who don’t have an LBP Payroll account yet.</em>)</p>
+
+                        <p class="jo-note-italic">Should there be any concerns on your availability on the scheduled date, kindly coordinate ahead of time with the HRPPMS Onboarding Staff to discuss possible rescheduling of your onboarding activities.</p>
+                    </div>
+
+                    <div class="jo-p1-footer">
+                        <div class="jo-p1-num">PAGE 1 of 2</div>
+                        <div class="jo-p1-info">
+                            DSWD Field Office Caraga R. Palma St., Butuan City, Philippines 8600<br>
+                            Website: <span class="url-ul">https://www.caraga.dswd.gov.ph</span> &nbsp;Tel Nos.: (085) 303 8620
+                        </div>
+                    </div>
+                </div>`;
+
+            const page2 = `
+                <div class="jo-page jo-page-2">
+                    <div class="jo-page-content">
+                        <p class="num-item-p2"><span class="num-label">2.</span>After complying step 1, the newly hired staff will be endorsed to Personnel Administration Section (PAS) for the creation of their MyPORTAL account, enrolment to biometrics, and issuance of their temporary employee ID.</p>
+                        <p class="num-item-p2"><span class="num-label">3.</span>The newly hired staff visits the BIR Office Butuan Branch to comply with the necessary BIR Certifications and LBP Butuan Branch to comply with Set B of the pre-employment requirements. (Please refer to the attached pre-employment requirements for the instructions.)</p>
+                        <p class="num-item-p2"><span class="num-label">4.</span>The newly hired staff attends the monthly Department Orientation for Newly Hired Employees. (This is to be scheduled on a separate date. You will be notified through text by the Learning and Development Section).</p>
+                        <p class="num-item-p2"><span class="num-label">5.</span>Once all the pre-employment requirements are accomplished, for the newly hired staff assigned in the field office, you will be introduced to your respective office by the assigned Onboarding Coordinator. For field-based staff, make sure that you obtain your introductory letter and signed Certification of Assumption to Duty prior to your deployment.</p>
+                        <p class="num-item-p2" style="margin-bottom: 11pt;"><span class="num-label">6.</span>Lastly, upon arrival to the area of assignment, the newly hired staff shall inform the HRPPMS of their arrival thru email along with the copy of assumption to duty duly signed by the immediate supervisor.</p>
+
+                        <div class="jo-p2-closing">
+                            <p>Please be informed that you are required to assume/report for duty starting on <strong>${escapeHtml(assumptionDate)}</strong> or upon the completion of all your requirements. If you encounter any issues with the given schedule, please do not hesitate to contact your assigned Onboarding Coordinator, <strong>${escapeHtml(coordinator)}</strong> through his/her <strong>${escapeHtml(mobile)}</strong> or email <strong>onboarding.focrg@dswd.gov.ph.</strong></p>
+
+                            <p>In cases wherein you can’t comply with the requirements prior to your effective date, please be informed that the release of your initial salary will depend on your prompt compliance with the pre-employment requirements; and the availability of personnel to sign the contract of service and payroll. Thus, you may assume your duty and request for an extension of the deadline for the submission of your requirements (stipulated in the Annex A); but please be aware that this will result in a delay in the release of your salary.</p>
+
+                            <p>If you agree with the aforementioned provisions/statements, please affix your signature in the space provided below and return the form to the HRPPM Section.</p>
+
+                            <p>Thank you and we are looking forward to working with you with utmost confidence that you can contribute significantly to the goal and objective of the Department.</p>
+
+                            <p class="jo-sincerely">Sincerely,</p>
+
+                            <div class="jo-signatory">
+                                <strong>GENELYN P. MARTURILLAS</strong><br>
+                                HRPPMS Head, AO V<br>
+                                DSWD Caraga
+                            </div>
+
+                            <hr class="jo-divider" />
+
+                            <p class="jo-conforme-text">I, the undersigned, hereby accept the position <strong>${escapeHtml(position)}</strong> with a monthly gross compensation of <strong>Php ${escapeHtml(gross)}, effective</strong> __________________.</p>
+
+                            <div class="jo-sig-row">
+                                <div class="jo-sig-left">
+                                    <div class="jo-sig-line">Signature over Printed Name</div>
+                                </div>
+                                <div class="jo-sig-right">
+                                    <div class="jo-sig-line">Date</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="jo-p2-footer">
+                        <div>PAGE 2 of 2</div>
+                        <div class="jo-p2-line"></div>
+                        <div>DSWD | FIELD OFFICE CARAGA | HUMAN RESOURCE PLANNING AND PERFORMANCE MANAGEMENT SECTION</div>
+                    </div>
+                </div>`;
+
+            return page1 + '\n' + page2;
         }
 
         function joOpenEditBeforePrint(index) {
@@ -2175,11 +2380,6 @@
         }
         function joPrintLetterNow() {
             if (joSelectedRow) joMarkRowAsPrinted(joSelectedRow);
-            const inlineFooter = document.querySelector('#jo-printArea .doc-footer');
-            const fixedFooter = document.getElementById('jo-fixed-print-footer');
-            if (inlineFooter && fixedFooter) {
-                fixedFooter.innerHTML = inlineFooter.innerHTML;
-            }
             document.title = '';
             document.body.classList.remove('printing-dashboard');
             document.body.classList.add('printing-job-offer');
@@ -2214,7 +2414,7 @@
             const ZipCtor = typeof window.PizZip === 'function' ? window.PizZip : (typeof window.JSZip === 'function' ? window.JSZip : null);
             if (!ZipCtor) return;
             const area = document.getElementById('jo-printArea');
-            const lines = Array.from(area.querySelectorAll('p, .sig-line, .doc-footer')).map(el => String(el.innerText || '').replace(/\u00a0/g, ' '));
+            const lines = Array.from(area.querySelectorAll('p, .jo-addr, .jo-signatory, .jo-sig-line, .jo-p1-footer, .jo-p2-footer')).map(el => String(el.innerText || '').replace(/\u00a0/g, ' '));
             const xmlParas = lines.map(line => `<w:p><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`).join('');
             const zip = new ZipCtor();
             zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
