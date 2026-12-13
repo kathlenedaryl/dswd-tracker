@@ -381,7 +381,7 @@
                             <input id="jo-webAppUrlInput" type="text" value="https://script.google.com/macros/s/AKfycbxSi5dN6NHnhkdsFTg_Ov2k0_cyHzzvg8YmvkjGiYwsdjwLpqWUKG2n5kJzHcZwM6yZ/exec" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg bg-white">
                             <button type="button" onclick="joConnectGoogleSheet()" class="bg-dswd-blue hover:bg-dswd-dark text-white font-bold px-3.5 py-2 rounded-lg cursor-pointer">Sync</button>
                         </div>
-                        <p class="text-slate-500">Real-time sync (0 delay) para sa pag-basa, pag-add, ug pag-edit sa Google Sheet.</p>
+                        <p class="text-slate-500">Real-time sync (0 delay) para sa pag-basa, pag-add, pag-edit, ug pag-delete sa Google Sheet.</p>
                     </div>
 
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
@@ -431,7 +431,7 @@
                                 <th class="p-3 whitespace-nowrap">Position</th>
                                 <th class="p-3 whitespace-nowrap">Division / Program</th>
                                 <th class="p-3 whitespace-nowrap">Status</th>
-                                <th class="p-3 whitespace-nowrap w-52">Action</th>
+                                <th class="p-3 whitespace-nowrap w-60">Action</th>
                             </tr>
                         </thead>
                         <tbody id="jo-tableBody" class="divide-y divide-slate-100">
@@ -740,7 +740,6 @@
                     <button type="button" onclick="exportCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-file-csv"></i><span>Export CSV</span></button>
                     <button type="button" onclick="exportJsonBackup()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-download"></i><span>Backup JSON</span></button>
                     <label class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-upload"></i><span>Restore JSON</span><input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden"></label>
-                    <button type="button" onclick="downloadAppsScriptCode()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-code"></i><span>Export Code.gs</span></button>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="loadFromGoogleDrive(false)" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-cloud-arrow-down"></i><span>Load from Drive</span></button>
@@ -1828,6 +1827,41 @@
             document.getElementById('jo-addModal').classList.remove('hidden');
         }
 
+        async function joDeleteRecord(index) {
+            const row = joRows.find(r => r._index === index);
+            if (!row) return;
+            const fullName = joGetField(row, ['FULL NAME', 'NAME']) || `Row ${index + 1}`;
+            if (!confirm(`Sigurado ka nga i-delete ang Job Offer record ni ${fullName}?`)) return;
+
+            const webAppUrl = (document.getElementById('jo-webAppUrlInput').value || '').trim();
+
+            // Remove locally immediately for snappy UI
+            joRows = joRows.filter(r => r._index !== index);
+            joLocalPendingRows = joLocalPendingRows.filter(
+                pr => String(pr['FULL NAME'] || '').toUpperCase() !== fullName.toUpperCase()
+            );
+            try { localStorage.setItem(JO_STORAGE_LOCAL_ROWS, JSON.stringify(joLocalPendingRows)); } catch (_) {}
+            joRenderTable();
+
+            if (webAppUrl && row._rowNumber) {
+                try {
+                    showToast(`Nag-delete sa record ni ${fullName}...`, 'info');
+                    await fetch(webAppUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ _action: 'delete', _rowNumber: row._rowNumber })
+                    });
+                    showToast(`Na-delete na ang record ni ${fullName} sa Google Sheet!`, 'success');
+                    setTimeout(joConnectGoogleSheet, 1000);
+                } catch (_) {
+                    showToast('Error sa pag-delete sa Google Sheet.', 'error');
+                }
+            } else {
+                showToast(`Na-delete na ang record ni ${fullName}.`, 'info');
+            }
+        }
+
         function joEditCurrentPreviewRow() { if (!joSelectedRow) return; const idx = joSelectedRow._index; joCloseModal(); joOpenEditApplicantModal(idx); }
         function joSaveAndOpenPreview() {
             joOpenPreviewAfterSave = true;
@@ -1998,9 +2032,10 @@
                         <td class="p-3">${escapeHtml(unit)}</td>
                         <td class="p-3">${badge}</td>
                         <td class="p-3">
-                            <div class="flex gap-1.5">
+                            <div class="flex gap-1.5 items-center">
                                 <button type="button" onclick="joOpenEditApplicantModal(${r._index})" class="bg-dswd-blue hover:bg-dswd-dark text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap">Edit / View</button>
                                 <button type="button" onclick="joOpenEditBeforePrint(${r._index})" class="bg-dswd-red hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer whitespace-nowrap">Preview / Print</button>
+                                <button type="button" onclick="joDeleteRecord(${r._index})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 cursor-pointer" title="Delete Record"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </td>
                     </tr>`;
@@ -2127,12 +2162,10 @@
         });
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Init Preparation Stage
             loadSavedConfig();
             renderPersonnelList();
             if (gdriveConfig.webhookUrl) loadFromGoogleDrive(true);
 
-            // Init Job Offer Tracker
             joInitLocationDropdowns();
             joInitProgramDropdown();
             joUpdateDocxStatus();
