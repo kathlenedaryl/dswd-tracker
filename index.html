@@ -119,27 +119,15 @@
         .jo-doc-editor .sig-line { border-top: 1px solid #000; padding-top: 4pt; font-size: 10.5pt; }
         .jo-doc-editor .doc-footer { margin-top: 24pt; padding-top: 6pt; border-top: 1px solid #000; font-size: 8.5pt; line-height: 1.3; text-align: center; color: #000; }
 
+        #jo-fixed-print-footer {
+            display: none;
+        }
+
         @media print {
-            /* Suppress browser default date, title, URL & page-number headers/footers */
+            /* Valid @page rule with 0 margin to eliminate browser date/time, title, URL, and page number */
             @page {
                 size: letter portrait;
-                margin: 0 !important;
-                @top-left { content: none !important; }
-                @top-center { content: none !important; }
-                @top-right { content: none !important; }
-                @bottom-left { content: none !important; }
-                @bottom-center { content: none !important; }
-                @bottom-right { content: none !important; }
-            }
-            @page jobofferpage {
-                size: letter portrait;
-                margin: 0 !important;
-                @top-left { content: none !important; }
-                @top-center { content: none !important; }
-                @top-right { content: none !important; }
-                @bottom-left { content: none !important; }
-                @bottom-center { content: none !important; }
-                @bottom-right { content: none !important; }
+                margin: 0;
             }
 
             .no-print,
@@ -163,7 +151,8 @@
             }
 
             /* Annex B Print Mode */
-            body:not(.printing-job-offer):not(.printing-dashboard) #jo-previewModal {
+            body:not(.printing-job-offer):not(.printing-dashboard) #jo-previewModal,
+            body:not(.printing-job-offer):not(.printing-dashboard) #jo-fixed-print-footer {
                 display: none !important;
             }
             body:not(.printing-job-offer):not(.printing-dashboard) #annex-b-modal {
@@ -198,9 +187,10 @@
             body.printing-dashboard #app-header,
             body.printing-dashboard #app-main { display: block !important; padding: 0.45in !important; }
             body.printing-dashboard #annex-b-modal,
-            body.printing-dashboard #jo-previewModal { display: none !important; }
+            body.printing-dashboard #jo-previewModal,
+            body.printing-dashboard #jo-fixed-print-footer { display: none !important; }
 
-            /* Job Offer Letter Print Mode (Arial 11pt, 2-Page Exact Fit, Pinned Bottom Footer) */
+            /* Job Offer Letter Print Mode (Arial 11pt, 2-Page Exact Fit, Fixed Bottom Footer) */
             body.printing-job-offer #annex-b-modal { display: none !important; }
             body.printing-job-offer #jo-previewModal {
                 position: static !important; display: block !important; padding: 0 !important; background: #fff !important;
@@ -217,7 +207,6 @@
                 display: block !important; padding: 0 !important; overflow: visible !important; background: #fff !important;
             }
             body.printing-job-offer #jo-printArea {
-                page: jobofferpage;
                 width: 100% !important; height: auto !important; min-height: auto !important; padding: 0 2.54cm !important; margin: 0 !important; border: none !important; border-radius: 0 !important; font-family: Arial, sans-serif !important; font-size: 11pt !important; line-height: 1.12 !important; color: #000 !important; text-align: justify !important; overflow: visible !important; box-sizing: border-box !important;
             }
             body.printing-job-offer .jo-print-table {
@@ -242,7 +231,7 @@
                 height: 1.1cm !important;
             }
             body.printing-job-offer .jo-tfoot-spacer {
-                height: 1.65cm !important;
+                height: 2.0cm !important;
             }
             body.printing-job-offer #jo-printArea .letterhead-wrap { display: flex !important; align-items: center !important; gap: 20px !important; margin-top: 0 !important; margin-bottom: 10pt !important; }
             body.printing-job-offer #jo-printArea .dswd-block { display: inline-block !important; width: 190px !important; }
@@ -260,12 +249,15 @@
             body.printing-job-offer #jo-printArea .divider-line { margin: 8pt 0 6pt 0 !important; }
             body.printing-job-offer #jo-printArea .sig-row { margin-top: 20pt !important; }
             body.printing-job-offer #jo-printArea .doc-footer {
+                display: none !important;
+            }
+            body.printing-job-offer #jo-fixed-print-footer {
+                display: block !important;
                 position: fixed !important;
-                bottom: 0.65cm !important;
+                bottom: 0.75cm !important;
                 left: 2.54cm !important;
                 right: 2.54cm !important;
-                margin: 0 !important;
-                padding-top: 4pt !important;
+                padding-top: 5pt !important;
                 border-top: 1px solid #000 !important;
                 font-family: Arial, sans-serif !important;
                 font-size: 8.5pt !important;
@@ -273,6 +265,7 @@
                 text-align: center !important;
                 color: #000 !important;
                 background: #fff !important;
+                z-index: 9999 !important;
             }
         }
     </style>
@@ -981,6 +974,13 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Dedicated Bottom Fixed Footer for Job Offer Print -->
+    <div id="jo-fixed-print-footer">
+        DSWD Field Office Caraga, R. Palma Street, Butuan City, Philippines 8600<br>
+        e-mail: focrg@dswd.gov.ph &nbsp;|&nbsp; Tel. Nos. : (085) 342-5619 to 20 &nbsp;|&nbsp; Telefax : (085) 815-9173<br>
+        Website: https://caraga.dswd.gov.ph
     </div>
 
     <!-- Toast Notification -->
@@ -1719,6 +1719,7 @@
         let joLocalPendingRows = JSON.parse(localStorage.getItem(JO_STORAGE_LOCAL_ROWS) || '[]');
         let joDswdLogoSrc = localStorage.getItem(JO_STORAGE_LOGO_DSWD) || 'dswd-logo.png';
         let joBagongLogoSrc = localStorage.getItem(JO_STORAGE_LOGO_BAGONG) || 'bagong.png';
+        const ORIGINAL_DOC_TITLE = document.title;
 
         function joCacheCompressedLogo(url, storageKey, maxWidth, onReady) {
             if (localStorage.getItem(storageKey)) return;
@@ -2174,10 +2175,19 @@
         }
         function joPrintLetterNow() {
             if (joSelectedRow) joMarkRowAsPrinted(joSelectedRow);
+            const inlineFooter = document.querySelector('#jo-printArea .doc-footer');
+            const fixedFooter = document.getElementById('jo-fixed-print-footer');
+            if (inlineFooter && fixedFooter) {
+                fixedFooter.innerHTML = inlineFooter.innerHTML;
+            }
+            document.title = '';
             document.body.classList.remove('printing-dashboard');
             document.body.classList.add('printing-job-offer');
             window.print();
-            setTimeout(() => document.body.classList.remove('printing-job-offer'), 1000);
+            setTimeout(() => {
+                document.body.classList.remove('printing-job-offer');
+                document.title = ORIGINAL_DOC_TITLE;
+            }, 1000);
         }
         function joUpdateDocxStatus() {
             const el = document.getElementById('jo-docxStatus');
@@ -2217,6 +2227,7 @@
         /* ==================== INIT BOTH TRACKERS ==================== */
         window.addEventListener('afterprint', () => {
             document.body.classList.remove('printing-job-offer', 'printing-dashboard');
+            document.title = ORIGINAL_DOC_TITLE;
         });
 
         document.addEventListener('DOMContentLoaded', () => {
