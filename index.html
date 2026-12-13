@@ -375,6 +375,7 @@
                 background: #ffffff !important;
             }
             body.printing-job-offer #jo-previewModal .jo-modal-head,
+            body.printing-job-offer #jo-previewModal .jo-modal-rapid,
             body.printing-job-offer #jo-previewModal .jo-modal-hint,
             body.printing-job-offer #jo-previewModal .jo-modal-foot {
                 display: none !important;
@@ -478,6 +479,10 @@
             <!-- Action Buttons (Job Offer Tracker) -->
             <div id="header-actions-joboffer" class="no-print hidden flex items-center gap-2 flex-wrap">
                 <span id="jo-syncStatus" class="text-xs font-bold bg-white/15 border border-white/30 px-3 py-1.5 rounded-full">Ready</span>
+                <button type="button" onclick="joOpenRapidPrint()" class="bg-dswd-red hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Rapid Print</span>
+                </button>
                 <button type="button" onclick="joConnectGoogleSheet()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Refresh Sheet</span>
@@ -610,6 +615,9 @@
                             <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                             <input id="jo-searchInput" type="search" oninput="joRenderTable()" placeholder="Pangitaa ang pangalan, posisyon, o lugar..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-dswd-blue focus:outline-none">
                         </div>
+                        <button type="button" onclick="joOpenRapidPrint()" class="bg-dswd-red hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i><span>Rapid Print</span>
+                        </button>
                         <button type="button" onclick="joOpenAddModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">+ Add New Record</button>
                         <button type="button" onclick="joConnectGoogleSheet()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">↻ Refresh</button>
                     </div>
@@ -1098,16 +1106,33 @@
         </div>
     </div>
 
-    <!-- Job Offer Letter Preview & Print Modal -->
+    <!-- Job Offer Letter Preview & Rapid Print Modal -->
     <div id="jo-previewModal" class="hidden fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[95vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-            <div class="jo-modal-head bg-dswd-blue text-white px-5 py-3.5 flex justify-between items-center">
-                <strong id="jo-modalTitle" class="text-sm sm:text-base">Preview &amp; Edit Before Print (2-Page Official Format)</strong>
-                <button type="button" onclick="joCloseModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Close</button>
+            <div class="jo-modal-head bg-dswd-blue text-white px-5 py-3 flex justify-between items-center gap-2">
+                <strong id="jo-modalTitle" class="text-sm sm:text-base truncate">Preview &amp; Edit Before Print (2-Page Official Format)</strong>
+                <button type="button" onclick="joCloseModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer shrink-0">Close</button>
             </div>
+
+            <!-- Rapid / Consecutive Print Dropdown Bar -->
+            <div class="no-print jo-modal-rapid bg-blue-50 border-b border-blue-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+                    <span class="font-extrabold text-dswd-blue uppercase whitespace-nowrap"><i class="fa-solid fa-bolt text-dswd-red mr-1"></i>Quick Print:</span>
+                    <select id="jo-quickPrintSelect" onchange="joOnQuickPrintSelectChange()" class="flex-1 max-w-md px-2.5 py-1.5 border border-blue-300 rounded-lg bg-white font-bold text-slate-800 focus:ring-2 focus:ring-dswd-blue focus:outline-none"></select>
+                    <span id="jo-quickPrintStats" class="bg-white border border-blue-200 text-dswd-blue font-bold px-2.5 py-1 rounded-full whitespace-nowrap">0/0 Printed</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="joStepQuickPrint(-1)" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">◀ Prev</button>
+                    <button type="button" onclick="joStepQuickPrint(1)" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Next ▶</button>
+                    <button type="button" onclick="joPrintAndNext()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg shadow cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-print mr-1"></i>Print &amp; Next ▶
+                    </button>
+                </div>
+            </div>
+
             <div class="jo-modal-body p-4 overflow-auto bg-slate-200/80 custom-scrollbar">
                 <div class="jo-modal-hint text-xs text-slate-600 mb-3 text-center">
-                    Eksakto nga 2-Page Letter Layout — pwede nimo i-click ug i-edit direkta ang sulod sa matag page sa dili pa i-print.
+                    Pilia lang sa dropdown sa ibabaw o i-click ang <strong>Print &amp; Next ▶</strong> para sunod-sunod nga pag-print. Pwede sab i-edit direkta ang sulod.
                 </div>
                 <div id="jo-printArea" class="jo-doc-editor" contenteditable="true"></div>
             </div>
@@ -1858,6 +1883,7 @@
         ];
 
         let joHeaders = [], joRows = [], joSelectedRow = null, joEditingRowIndex = null, joOpenPreviewAfterSave = false;
+        let joAutoAdvanceAfterPrint = false;
         let joCachedDocxBase64 = localStorage.getItem(JO_STORAGE_DOCX_B64) || '';
         let joCachedDocxName = localStorage.getItem(JO_STORAGE_DOCX_NAME) || '';
         let joPrintedRows = JSON.parse(localStorage.getItem(JO_STORAGE_PRINTED) || '{}');
@@ -2028,7 +2054,7 @@
         async function joDeleteRecord(index) {
             const row = joRows.find(r => r._index === index);
             if (!row) return;
-            const fullName = joGetField(row, ['FULL NAME', 'NAME']) || `Row ${index + 1}`;
+            const fullName = joGetRowFullName(row) || `Row ${index + 1}`;
             if (!confirm(`Sigurado ka nga i-delete ang Job Offer record ni ${fullName}?`)) return;
 
             const webAppUrl = (document.getElementById('jo-webAppUrlInput').value || '').trim();
@@ -2208,6 +2234,19 @@
             return '';
         }
 
+        function joGetRowFullName(row) {
+            return joGetField(row, ['FULL NAME', 'NAME']) || [
+                joGetField(row, ['FIRST NAME']),
+                joGetField(row, ['MIDDLE INITIAL', 'MI']),
+                joGetField(row, ['LAST NAME'])
+            ].filter(Boolean).join(' ');
+        }
+
+        function joIsRowPrinted(row) {
+            const key = joGetRowFullName(row) || `row_${row._index}`;
+            return Boolean(joPrintedRows[key]);
+        }
+
         function joRenderTable() {
             const q = (document.getElementById('jo-searchInput').value || '').trim().toLowerCase();
             const bodyEl = document.getElementById('jo-tableBody');
@@ -2216,10 +2255,10 @@
             if (!filtered.length) { bodyEl.innerHTML = '<tr><td colspan="6" class="p-4 text-slate-500">Walay nakit-an nga record.</td></tr>'; return; }
             bodyEl.innerHTML = filtered.map(r => {
                 const date = joGetField(r, ['JOB OFFER DATE', 'DATE', 'OFFER DATE']);
-                const fullName = joGetField(r, ['FULL NAME', 'NAME']) || [joGetField(r, ['FIRST NAME']), joGetField(r, ['MIDDLE INITIAL', 'MI']), joGetField(r, ['LAST NAME'])].filter(Boolean).join(' ');
+                const fullName = joGetRowFullName(r);
                 const position = joGetField(r, ['POSITION', 'OFFERED POSITION']);
                 const unit = joGetField(r, ['DIVISION/SECTION/PROGRAM', 'DIVISION', 'SECTION', 'PROGRAM']);
-                const isPrinted = Boolean(joPrintedRows[fullName || `row_${r._index}`]);
+                const isPrinted = joIsRowPrinted(r);
                 const badge = isPrinted ? '<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-[11px] font-bold">Printed ✓</span>' : '<span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-[11px] font-semibold">Pending</span>';
                 return `
                     <tr class="hover:bg-blue-50/40">
@@ -2242,7 +2281,7 @@
         function joBuildFormattedLetterHtml(row) {
             const letterDate = joGetField(row, ['JOB OFFER DATE', 'DATE', 'OFFER DATE']);
             const salutation = joGetField(row, ['PROPER_MS./MR.:', 'PROPER MS/MR', 'MR./MS.', 'SALUTATION']);
-            const fullName = joGetField(row, ['FULL NAME', 'NAME']) || [joGetField(row, ['FIRST NAME']), joGetField(row, ['MIDDLE INITIAL', 'MI']), joGetField(row, ['LAST NAME'])].filter(Boolean).join(' ');
+            const fullName = joGetRowFullName(row);
             const properLast = joGetField(row, ['PROPER_LAST NAME', 'PROPER LAST NAME', 'LAST NAME']);
             const city = joGetField(row, ['CITY/MUNICIPALITY', 'CITY', 'MUNICIPALITY']);
             const province = joGetField(row, ['PROVINCE']);
@@ -2362,21 +2401,94 @@
             return page1 + '\n' + page2;
         }
 
+        function joPopulateQuickPrintDropdown(selectedIndex) {
+            const sel = document.getElementById('jo-quickPrintSelect');
+            const stats = document.getElementById('jo-quickPrintStats');
+            if (!sel) return;
+
+            let printedCount = 0;
+            sel.innerHTML = joRows.map((r, i) => {
+                const name = joGetRowFullName(r) || `Row ${i + 1}`;
+                const pos = joGetField(r, ['POSITION', 'OFFERED POSITION']);
+                const printed = joIsRowPrinted(r);
+                if (printed) printedCount++;
+                const tag = printed ? '✓ [Printed]' : '● [Pending]';
+                return `<option value="${r._index}">${escapeHtml(`${tag} ${name}${pos ? ' — ' + pos : ''}`)}</option>`;
+            }).join('');
+
+            if (selectedIndex !== undefined && selectedIndex !== null) {
+                sel.value = String(selectedIndex);
+            }
+            if (stats) {
+                stats.textContent = `${printedCount}/${joRows.length} Printed`;
+            }
+        }
+
+        function joOpenRapidPrint() {
+            if (!joRows.length) {
+                showToast('Walay Job Offer records nga ma-print.', 'error');
+                return;
+            }
+            const firstPending = joRows.find(r => !joIsRowPrinted(r)) || joRows[0];
+            joOpenEditBeforePrint(firstPending._index);
+        }
+
+        function joOnQuickPrintSelectChange() {
+            const sel = document.getElementById('jo-quickPrintSelect');
+            if (!sel) return;
+            joOpenEditBeforePrint(Number(sel.value));
+        }
+
+        function joStepQuickPrint(delta) {
+            if (!joRows.length || !joSelectedRow) return;
+            const curPos = joRows.findIndex(r => r._index === joSelectedRow._index);
+            const nextPos = curPos + delta;
+            if (nextPos < 0) { showToast('Naa na ka sa pinakaunang record.', 'info'); return; }
+            if (nextPos >= joRows.length) { showToast('Naa na ka sa pinakaulahing record.', 'info'); return; }
+            joOpenEditBeforePrint(joRows[nextPos]._index);
+        }
+
+        function joAdvanceAfterPrint() {
+            if (!joAutoAdvanceAfterPrint) return;
+            joAutoAdvanceAfterPrint = false;
+            if (!joRows.length || !joSelectedRow) return;
+
+            const curPos = joRows.findIndex(r => r._index === joSelectedRow._index);
+            const nextPending = joRows.slice(curPos + 1).find(r => !joIsRowPrinted(r))
+                || joRows.find(r => !joIsRowPrinted(r));
+
+            if (nextPending) {
+                joOpenEditBeforePrint(nextPending._index);
+                showToast(`Sunod nga i-print: ${joGetRowFullName(nextPending)}`, 'success');
+            } else if (curPos + 1 < joRows.length) {
+                joOpenEditBeforePrint(joRows[curPos + 1]._index);
+                showToast('Nahuman na tanang Pending! Nibalhin sa sunod nga row.', 'info');
+            } else {
+                showToast('Nahuman na og print ang tanang records!', 'success');
+            }
+        }
+
         function joOpenEditBeforePrint(index) {
             const row = joRows.find(r => r._index === index);
             if (!row) return;
             joSelectedRow = row;
-            document.getElementById('jo-modalTitle').textContent = `Preview & Edit Before Print — ${joGetField(row, ['FULL NAME', 'NAME']) || `Row ${index + 1}`}`;
+            document.getElementById('jo-modalTitle').textContent = `Preview & Edit Before Print — ${joGetRowFullName(row) || `Row ${index + 1}`}`;
             document.getElementById('jo-printArea').innerHTML = joBuildFormattedLetterHtml(row);
+            joPopulateQuickPrintDropdown(row._index);
             document.getElementById('jo-previewModal').classList.remove('hidden');
         }
         function joResetSelectedRowPreview() { if (joSelectedRow) document.getElementById('jo-printArea').innerHTML = joBuildFormattedLetterHtml(joSelectedRow); }
-        function joCloseModal() { document.getElementById('jo-previewModal').classList.add('hidden'); }
+        function joCloseModal() { joAutoAdvanceAfterPrint = false; document.getElementById('jo-previewModal').classList.add('hidden'); }
         function joMarkRowAsPrinted(row) {
             if (!row) return;
-            joPrintedRows[joGetField(row, ['FULL NAME', 'NAME']) || `row_${row._index}`] = true;
+            joPrintedRows[joGetRowFullName(row) || `row_${row._index}`] = true;
             try { localStorage.setItem(JO_STORAGE_PRINTED, JSON.stringify(joPrintedRows)); } catch (_) {}
             joRenderTable();
+            joPopulateQuickPrintDropdown(row._index);
+        }
+        function joPrintAndNext() {
+            joAutoAdvanceAfterPrint = true;
+            joPrintLetterNow();
         }
         function joPrintLetterNow() {
             if (joSelectedRow) joMarkRowAsPrinted(joSelectedRow);
@@ -2387,7 +2499,8 @@
             setTimeout(() => {
                 document.body.classList.remove('printing-job-offer');
                 document.title = ORIGINAL_DOC_TITLE;
-            }, 1000);
+                joAdvanceAfterPrint();
+            }, 600);
         }
         function joUpdateDocxStatus() {
             const el = document.getElementById('jo-docxStatus');
@@ -2410,7 +2523,7 @@
         }
         async function joDownloadFilledDocx() {
             if (joSelectedRow) joMarkRowAsPrinted(joSelectedRow);
-            const nameRaw = joGetField(joSelectedRow, ['FULL NAME', 'NAME']) || 'letter';
+            const nameRaw = joGetRowFullName(joSelectedRow) || 'letter';
             const ZipCtor = typeof window.PizZip === 'function' ? window.PizZip : (typeof window.JSZip === 'function' ? window.JSZip : null);
             if (!ZipCtor) return;
             const area = document.getElementById('jo-printArea');
@@ -2428,6 +2541,7 @@
         window.addEventListener('afterprint', () => {
             document.body.classList.remove('printing-job-offer', 'printing-dashboard');
             document.title = ORIGINAL_DOC_TITLE;
+            joAdvanceAfterPrint();
         });
 
         document.addEventListener('DOMContentLoaded', () => {
