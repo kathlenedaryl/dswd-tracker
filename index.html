@@ -768,7 +768,7 @@
                     <i class="fa-brands fa-google-drive text-dswd-yellow text-xl"></i>
                     <div>
                         <h2 class="font-bold text-base">Google Drive &amp; Google Sheets Configuration</h2>
-                        <p class="text-xs text-blue-100">Save COS records automatically to your Google Drive &amp; existing Google Sheet</p>
+                        <p class="text-xs text-blue-100">Pre-configured to DATABASE FOR NEW TRACKER (COS ONBOARDING tab)</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeDriveSettingsModal()" class="text-blue-100 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
@@ -781,68 +781,12 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><label class="block font-bold text-slate-700 mb-1">Existing Google Sheet URL or ID (Optional)</label><input type="text" id="gsheet-id-or-url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
-                    <div><label class="block font-bold text-slate-700 mb-1">Google Sheet Tab Name</label><input type="text" id="gsheet-tab-name" value="COS_Onboarding_DB" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Google Sheet Tab Name</label><input type="text" id="gsheet-tab-name" value="COS ONBOARDING" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></div>
                 </div>
                 <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
                     <input type="checkbox" id="gdrive-auto-sync" checked class="h-4 w-4 rounded border-slate-300 text-dswd-blue">
                     <div><div class="font-bold text-slate-700 text-xs">Auto-save to Google Drive &amp; Google Sheet whenever records change</div></div>
                 </label>
-                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <summary class="font-bold text-xs text-dswd-blue cursor-pointer">View Google Apps Script Code (COS Onboarding)</summary>
-                    <textarea id="apps-script-snippet" readonly rows="8" class="w-full mt-2 p-2.5 font-mono text-[10px] bg-slate-900 text-emerald-200 rounded-lg border border-slate-700 custom-scrollbar">function extractSpreadsheetId(input) {
-  if (!input) return '';
-  const str = String(input).trim();
-  if (/\/spreadsheets\/d\/e\//.test(str)) return '';
-  const match = str.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  return match ? match[1] : str;
-}
-function writeRowsToSheet(spreadsheetId, tabName, rows) {
-  if (!spreadsheetId || !Array.isArray(rows)) return;
-  const ss = SpreadsheetApp.openById(spreadsheetId);
-  const sheetTitle = (tabName || 'COS_Onboarding_DB').trim();
-  let sheet = ss.getSheetByName(sheetTitle) || ss.insertSheet(sheetTitle);
-  sheet.clearContents();
-  if (rows.length > 0) sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
-}
-function doPost(e) {
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const fileName = payload.fileName || 'DSWD_COS_Tracker_DB.json';
-    const folderName = (payload.folderName || '').trim();
-    const contentStr = JSON.stringify(payload.data || {}, null, 2);
-    let folder = DriveApp.getRootFolder();
-    if (folderName) {
-      const folders = DriveApp.getFoldersByName(folderName);
-      folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
-    }
-    const existing = folder.getFilesByName(fileName);
-    if (existing.hasNext()) existing.next().setContent(contentStr);
-    else folder.createFile(fileName, contentStr, MimeType.PLAIN_TEXT);
-    const sheetId = extractSpreadsheetId(payload.spreadsheetId || payload.spreadsheetUrl || '');
-    if (sheetId && Array.isArray(payload.sheetRows)) writeRowsToSheet(sheetId, payload.sheetTabName, payload.sheetRows);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
-  }
-}
-function doGet(e) {
-  try {
-    const fileName = (e.parameter && e.parameter.fileName) || 'DSWD_COS_Tracker_DB.json';
-    const folderName = ((e.parameter && e.parameter.folderName) || '').trim();
-    let folder = DriveApp.getRootFolder();
-    if (folderName) {
-      const folders = DriveApp.getFoldersByName(folderName);
-      if (folders.hasNext()) folder = folders.next();
-    }
-    const files = folder.getFilesByName(fileName);
-    if (!files.hasNext()) return ContentService.createTextOutput(JSON.stringify({ ok: true, found: false, data: null })).setMimeType(ContentService.MimeType.JSON);
-    const parsed = JSON.parse(files.next().getBlob().getDataAsString('UTF-8'));
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, found: true, data: parsed })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
-  }
-}</textarea>
-                </details>
             </div>
             <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between gap-2">
                 <button type="button" onclick="loadFromGoogleDrive(false)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Load from Drive</button>
@@ -1012,11 +956,11 @@ function doGet(e) {
         }
 
         /* ==================== TAB 1: PREPARATION STAGE (COS ONBOARDING) ==================== */
-        const DEFAULT_GDRIVE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwZ3FI7HMtlKlTqfxJLDu5Jmt2vPbwikQHFf5Rn0JfC3L6r6GlrE8lcZ1dW-UwUZ17O/exec';
-        const DEFAULT_GSHEET_URL_OR_ID = 'https://docs.google.com/spreadsheets/d/1KxvNHz9vSdkt2gE2uDtUh5glNd5KdeYVaojFpEtrKPA/edit';
-        const DEFAULT_GSHEET_TAB_NAME = 'COS_Onboarding_DB';
-        const DEFAULT_PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTu3sNNA1qLy4AYdS-xj2U9st5hoBlqSdYUHtKftK7pwM5s8ANmB6q-PlyksGpv-Q/pub?output=csv';
-        const CONFIG_STORAGE_KEY = 'wifey_cos_gdrive_config_v1';
+        const DEFAULT_GDRIVE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxSi5dN6NHnhkdsFTg_Ov2k0_cyHzzvg8YmvkjGiYwsdjwLpqWUKG2n5kJzHcZwM6yZ/exec';
+        const DEFAULT_GSHEET_URL_OR_ID = 'https://docs.google.com/spreadsheets/d/1Nid0G72-ekJdsw2gLmX9eGlJmfWIDHIorg6fyzq0KRI/edit';
+        const DEFAULT_GSHEET_TAB_NAME = 'COS ONBOARDING';
+        const DEFAULT_PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2FCHqh3J9MO7ls-TLbybOh_zsPd-jU-kI2uwu9AckanjW4ml7c5knbobSvPtFaA/pub?output=csv';
+        const CONFIG_STORAGE_KEY = 'wifey_cos_gdrive_config_v2';
         const LOCAL_BACKUP_STORAGE_KEY = 'wifey_cos_records_backup_v1';
 
         const ONBOARDING_STEPS = [
@@ -1624,16 +1568,12 @@ function doGet(e) {
             };
             reader.readAsText(file);
         }
-        function downloadAppsScriptCode() {
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([document.getElementById('apps-script-snippet').value], { type: 'text/plain;charset=utf-8' }));
-            a.download = 'Code.gs'; a.click();
-        }
         function openDriveSettingsModal() {
             document.getElementById('gdrive-webhook-url').value = gdriveConfig.webhookUrl || '';
             document.getElementById('gdrive-file-name').value = gdriveConfig.fileName || 'DSWD_COS_Tracker_DB.json';
             document.getElementById('gdrive-folder-name').value = gdriveConfig.folderName || 'DSWD COS Onboarding';
             document.getElementById('gsheet-id-or-url').value = gdriveConfig.spreadsheetUrlOrId || '';
-            document.getElementById('gsheet-tab-name').value = gdriveConfig.sheetTabName || 'COS_Onboarding_DB';
+            document.getElementById('gsheet-tab-name').value = gdriveConfig.sheetTabName || 'COS ONBOARDING';
             document.getElementById('gdrive-auto-sync').checked = !!gdriveConfig.autoSync;
             document.getElementById('gdrive-modal').classList.remove('hidden');
         }
@@ -1643,7 +1583,7 @@ function doGet(e) {
             gdriveConfig.fileName = document.getElementById('gdrive-file-name').value.trim() || 'DSWD_COS_Tracker_DB.json';
             gdriveConfig.folderName = document.getElementById('gdrive-folder-name').value.trim();
             gdriveConfig.spreadsheetUrlOrId = document.getElementById('gsheet-id-or-url').value.trim();
-            gdriveConfig.sheetTabName = document.getElementById('gsheet-tab-name').value.trim() || 'COS_Onboarding_DB';
+            gdriveConfig.sheetTabName = document.getElementById('gsheet-tab-name').value.trim() || 'COS ONBOARDING';
             gdriveConfig.autoSync = document.getElementById('gdrive-auto-sync').checked;
             persistConfigLocally(); updateDriveStatusUI(); closeDriveSettingsModal(); syncToGoogleDrive(false);
         }
@@ -1664,7 +1604,7 @@ function doGet(e) {
                 if (!json.ok) throw new Error(json.error || 'Sync failed');
                 gdriveConfig.lastSyncedAt = json.updatedAt || new Date().toISOString();
                 persistConfigLocally();
-                if (!silent) showToast('Saved to Google Drive & Google Sheet!', 'success');
+                if (!silent) showToast('Saved to Google Sheet (COS ONBOARDING)!', 'success');
             } catch (err) {
                 if (!silent) showToast('Sync error: ' + err.message, 'error');
             } finally { isSyncing = false; updateDriveStatusUI(); }
@@ -1674,6 +1614,7 @@ function doGet(e) {
             isSyncing = true; updateDriveStatusUI();
             try {
                 const url = new URL(gdriveConfig.webhookUrl);
+                url.searchParams.set('mode', 'prep');
                 url.searchParams.set('fileName', gdriveConfig.fileName);
                 if (gdriveConfig.folderName) url.searchParams.set('folderName', gdriveConfig.folderName);
                 const res = await fetch(url.toString());
@@ -1682,7 +1623,7 @@ function doGet(e) {
                 if (json.found && json.data && Array.isArray(json.data.personnel)) {
                     personnelList = json.data.personnel;
                     persistConfigLocally(); renderPersonnelList(); renderDatabaseTable();
-                    if (!silent) showToast(`Loaded ${personnelList.length} records from Google Drive.`, 'success');
+                    if (!silent) showToast(`Loaded ${personnelList.length} records from Google Sheet.`, 'success');
                 }
             } catch (err) {
                 if (!silent) showToast('Load error: ' + err.message, 'error');
@@ -1972,7 +1913,6 @@ function doGet(e) {
             const statusEl = document.getElementById('jo-syncStatus');
             if (statusEl) statusEl.textContent = 'Syncing...';
 
-            // 1. Try Real-Time Apps Script JSON first (wrapped independently so CSV fallback always works)
             if (webAppUrl) {
                 try {
                     const res = await fetch(`${webAppUrl}?t=${Date.now()}`, { cache: 'no-store' });
@@ -1988,7 +1928,6 @@ function doGet(e) {
                 } catch (_) {}
             }
 
-            // 2. Fallback to Published CSV
             if (csvUrl) {
                 try {
                     const res = await fetch(`${csvUrl}&t=${Date.now()}`, { cache: 'no-store' });
